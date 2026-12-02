@@ -5,11 +5,17 @@
 #   sunshine-repo ensure     add or repair the section (root; keeps a copy of the old file as pacman.conf.pre-sunshine)
 #   sunshine-repo url        print the server address
 # Options: --quiet. Used by sunshine-doctor, sunshine-fix-pacman, sunshine-update-run and a pacman hook (after pacman itself is upgraded).
-URL=${SUNSHINE_REPO_URL:-https://github.com/tak0dan/sunshineos-repo/releases/download/repo}
+# The address comes from /usr/share/sunshine/channels.conf (package sunshine-keyring), the one place it is written.
+CHANNELS=${SUNSHINE_CHANNELS:-/usr/share/sunshine/channels.conf}
+channel() { sed -n "s/^$1=//p" "$CHANNELS" 2>/dev/null | tail -n 1; }
+URL=${SUNSHINE_REPO_URL:-$(channel SUNSHINE_REPO_URL)}
+KEYHOOK=${SUNSHINE_KEY_HOOK:-/usr/lib/sunshine/pre-update.d/10-repo-keys}
 CONF=${SUNSHINE_PACMAN_CONF:-/etc/pacman.conf}
 SIGLEVEL="PackageRequired DatabaseOptional"
 mode=${1:-check}; quiet=0; [ "${2:-}" = --quiet ] && quiet=1
 say() { [ "$quiet" = 1 ] || echo "$*"; }
+# without the address nothing may be written: an empty Server line would break pacman
+[ -n "$URL" ] || { echo "sunshine-repo: no repository address in $CHANNELS (install the sunshine-keyring package)" >&2; exit 1; }
 first() { awk '/^\[/ && $0!="[options]"{print $0; exit}' "$CONF"; }       # the first repository section
 cur() { awk '/^\[sunshine\]/{f=1;next} /^\[/{f=0} f&&/^Server[[:space:]]*=/{print $3;exit}' "$CONF"; }
 # Chaotic-AUR (prebuilt AUR packages) is part of every Sunshine system: added here, so it appears on the first update (or the first pacman
@@ -28,6 +34,12 @@ first = re.search(r"^\[(?!options\])[^\]]+\]\s*$", s, re.M)
 s = s[:first.start()] + "# The Sunshine repository is first: its packages win over the same names elsewhere\n" + blk + s[first.start():] if first else s + "\n" + blk
 open(p, "w").write(s)
 PY
+}
+# Repository keys are checked and rotated by repo-keys through the pre-update hook of the sunshine-keyring package; the pinned
+# fingerprints come with that package. The hook says whether it is safe to go on.
+refresh_repo_key() {
+  [ -x "$KEYHOOK" ] || { say "The key check ($KEYHOOK) is missing: install the sunshine-keyring package."; return 1; }
+  "$KEYHOOK"
 }
 ensure_chaotic() {
   [ "$(sed -n 's/^chaotic=//p' /etc/sunshine/repos.conf 2>/dev/null | tail -1)" = off ] && return 0
@@ -56,10 +68,12 @@ case "$mode" in
   chaotic) [ "$(id -u)" -eq 0 ] || { echo "run as root: sudo sunshine-repo chaotic" >&2; exit 1; }; ensure_chaotic;;
   ensure)
     [ "$(id -u)" -eq 0 ] || { echo "run as root: sudo sunshine-repo ensure" >&2; exit 1; }
-    if "$0" check --quiet; then say "[sunshine] repository OK"; ensure_chaotic; exit 0; fi
+    # not from inside a pacman transaction (the hook), and not twice: sunshine-update has just run the pre-update hooks
+    if [ ! -e /var/lib/pacman/db.lck ] && [ -z "${SUNSHINE_KEYS_CHECKED:-}" ]; then
+      refresh_repo_key || { say "The Sunshine signing keys could not be confirmed; keeping the existing repository configuration."; exit 1; }
+    fi
+    if "$0" check --quiet; then say "[sunshine] repository and signing key OK"; ensure_chaotic; exit 0; fi
     cp -a "$CONF" "$CONF.pre-sunshine"
-    # the repository is signed: trust its key (shipped in sunshine-base and on the ISO)
-    [ -f /usr/share/pacman/keyrings/sunshine.gpg ] && pacman-key --populate sunshine >/dev/null 2>&1
     if grep -q '^\[sunshine\]' "$CONF"; then
       if grep -A4 '^\[sunshine\]' "$CONF" | grep -q '^SigLevel'; then sed -i "/^\[sunshine\]/,/^\[/{s|^SigLevel[[:space:]]*=.*|SigLevel = $SIGLEVEL|}" "$CONF"; else sed -i "/^\[sunshine\]/a SigLevel = $SIGLEVEL" "$CONF"; fi
       if grep -A4 '^\[sunshine\]' "$CONF" | grep -q '^Server'; then
