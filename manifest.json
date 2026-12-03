@@ -34,7 +34,7 @@
   },
   "usr/local/bin/sunshine-doctor": {
    "mode": "755",
-   "sha256": "584295d4255a1f4866c0989f30d90824606c13b1627f778a3b2edbaf3dc597b6"
+   "sha256": "aa21706542e7c45f5f89b5d95d639779a404323fef5478f1489397c1e9a0629e"
   },
   "usr/local/bin/sunshine-drivers": {
    "mode": "755",
@@ -226,7 +226,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "413f60703435bace79caafb8ff8841b7ba482cffd29a9b7c36b17c0aa2361a23"
+   "sha256": "a23c07bf76c5fc414e773732dbf53380e0dc987b3419e5743e7ce0fd1322fe64"
   },
   "usr/local/bin/sunshine-webapp": {
    "mode": "755",
@@ -259,10 +259,6 @@
   "usr/share/applications/sunshine-rescue.desktop": {
    "mode": "644",
    "sha256": "19edaf2e1d36ce343186b1597bca8147185b0699e5b2c1e33fb06b1db12b7630"
-  },
-  "usr/share/applications/sunshine-store.desktop": {
-   "mode": "644",
-   "sha256": "7b2a47b60ef54c305ac7c79a37566d6aeb383d9074563016cf0602331ee37e6d"
   },
   "usr/share/applications/sunshine-term.desktop": {
    "mode": "644",
@@ -413,5 +409,5 @@
    "sha256": "87561584643287a2a4dfb0144a065f3b5b24515ce63f1b9127c2696cfbacff8f"
   }
  },
- "version": "2026.12.03.322"
+ "version": "2026.12.03.336"
 }
