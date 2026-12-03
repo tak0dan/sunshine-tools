@@ -192,6 +192,8 @@ if [ -z "${SUNSHINE_IN_RESCUE:-}" ] && [ ! -d /run/archiso ] && command -v sunsh
   command -v sunshine-flavor >/dev/null && sunshine-flavor finish || true      # a flavor installed offline gets its remaining setup
 fi
 # with a release source: one checked, journaled and reversible transaction instead of the plain pacman run
+# keep a copy of the working system first (does nothing unless the boot guard is switched on)
+[ ! -x /usr/local/bin/sunshine-bootguard ] || [ -n "${SUNSHINE_IN_RESCUE:-}" ] || /usr/local/bin/sunshine-bootguard arm || bad "This update is not protected by the boot guard (reason above)."
 system_update() {
   if [ -n "$STATE_UPDATES" ]; then sunshine-state apply; else run_update; fi
 }
@@ -201,6 +203,13 @@ if system_update; then ok "System packages are up to date"
   rm -f /run/sunshine-repo-changed; /usr/local/bin/sunshine-repo ensure --quiet; [ -e /run/sunshine-repo-changed ] && { say "New repository added: updating again"; pacman -Syu --noconfirm "${HOLD_ARGS[@]}"; }
   command -v rate-mirrors >/dev/null || { pacman -S --noconfirm --needed rate-mirrors >/dev/null 2>&1 && refresh_mirrors; }
 else bad "The system update did not finish. Nothing is broken by stopping; you can run the update again."; finish 1; fi
+
+# Drivers, libraries and firmware this computer needs (sunshine-hwdetect): only after a finished system update, so kernel and modules match.
+# It asks before installing, asks separately for a graphics driver and remembers a "no".
+if [ -z "${SUNSHINE_IN_RESCUE:-}" ] && [ ! -d /run/archiso ] && command -v sunshine-hwdetect >/dev/null && [ -x /usr/local/bin/sunshine-drivers ]; then
+  say "Drivers for this computer"
+  /usr/local/bin/sunshine-drivers update || bad "A driver step failed (see above); the system update itself is complete."
+fi
 
 # Existing Sunshine installs predate the separately versioned theme package. Keep Plasma systems on the same installable/updateable theme.
 # only when it is missing: `-S --needed` would also DOWNGRADE a newer installed theme to an older repository version

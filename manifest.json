@@ -2,7 +2,7 @@
  "files": {
   "usr/local/bin/sunshine-apps": {
    "mode": "755",
-   "sha256": "d9a6b131f5ee4d75aa9ab6ebc006bebc84b5cc5d5fb2411cb982ee53a10eb10b"
+   "sha256": "5f403347021e1945d06b7ada421a58eafd5defa44f905b8b3b5b8530f9c32071"
   },
   "usr/local/bin/sunshine-backup": {
    "mode": "755",
@@ -10,7 +10,11 @@
   },
   "usr/local/bin/sunshine-boot-repair": {
    "mode": "755",
-   "sha256": "831f0379273fa8a6eab34052e5fcec04e9d1ff4a3ec5d999d5e2b331ee600566"
+   "sha256": "f765e68ed547c7400eb34ee69053a91cb5e5c5d676ddd687a3c58afd0f3616a0"
+  },
+  "usr/local/bin/sunshine-bootguard": {
+   "mode": "755",
+   "sha256": "ffefc6a429fd10771048978211dbf059a055317aefaceb39ce6372d99e34832a"
   },
   "usr/local/bin/sunshine-cleanup": {
    "mode": "755",
@@ -38,7 +42,7 @@
   },
   "usr/local/bin/sunshine-drivers": {
    "mode": "755",
-   "sha256": "d9a4f0b83f46350957fd2cb00e3f29a806b32a7bb7bd5b7ef187b12263b57b6d"
+   "sha256": "1278136521825026f15947e7ec7ffbc6c4fe63f8fb156a2f06d55050bb000fc5"
   },
   "usr/local/bin/sunshine-fastfetch-patch": {
    "mode": "755",
@@ -82,7 +86,7 @@
   },
   "usr/local/bin/sunshine-install": {
    "mode": "755",
-   "sha256": "97a186ab7a60aca4f13626835c8945c7c896eaff3f3e5ce02964b1a537ff1093"
+   "sha256": "38b48efbfb96227970b2564bd807626ac9177b798e6b0016c83d939181f8c47e"
   },
   "usr/local/bin/sunshine-installer": {
    "mode": "755",
@@ -91,6 +95,10 @@
   "usr/local/bin/sunshine-kernel": {
    "mode": "755",
    "sha256": "677db8e3ede6397240a1abb3713e6e006a884942c30812ae3465ca35900fb7d8"
+  },
+  "usr/local/bin/sunshine-live-nvidia": {
+   "mode": "755",
+   "sha256": "06c3a3284f5e3f0dce69a25c7dff5fe184051c9cc8af36beb4f7e4167d7b8955"
   },
   "usr/local/bin/sunshine-live-setup": {
    "mode": "755",
@@ -126,7 +134,7 @@
   },
   "usr/local/bin/sunshine-post-install": {
    "mode": "755",
-   "sha256": "1b5b767dd4bc08819ce7a74b1510ed2e6011a09e22012b0e3d1ef852a111f334"
+   "sha256": "69ad65f8a707f16deb3a1271fa6c50aa7778f4079e71914f883e17d3a9937eb8"
   },
   "usr/local/bin/sunshine-prompt": {
    "mode": "755",
@@ -136,13 +144,17 @@
    "mode": "755",
    "sha256": "de7ed25158d200a1e7033f72d4b44cb0bf9d75cdac74e47bfc84bccc3a34dec7"
   },
+  "usr/local/bin/sunshine-repair-mode": {
+   "mode": "755",
+   "sha256": "4b6ab0de1d48bd3b44538734e518a7ce41d793addfca6b628cf688a4fba265ff"
+  },
   "usr/local/bin/sunshine-repo": {
    "mode": "755",
    "sha256": "a12571b740eb09ad48c2872fc71d7f927f6d618118cb30baf1e4257b5d677bcb"
   },
   "usr/local/bin/sunshine-rescue": {
    "mode": "755",
-   "sha256": "d8105345dd602537d8f4c306d9cddf581d33a25e74d8c942274d003d0649a5a3"
+   "sha256": "58a78f59adac8678792bfc01ae3443a138189b8a0cbfc0a9b8563483c14690fb"
   },
   "usr/local/bin/sunshine-rescue-boot": {
    "mode": "755",
@@ -194,7 +206,7 @@
   },
   "usr/local/bin/sunshine-swap": {
    "mode": "755",
-   "sha256": "9b76e92c115626b5072d92d2e3e970b25e9b237a951f3d7a1c26ae9dde036cee"
+   "sha256": "d2f23adba8a70957025bf511b726004da9838618fb4235da09dcb05ba064e2e8"
   },
   "usr/local/bin/sunshine-term": {
    "mode": "755",
@@ -226,7 +238,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "a23c07bf76c5fc414e773732dbf53380e0dc987b3419e5743e7ce0fd1322fe64"
+   "sha256": "64caf20616e966563ea1950d2519246421a36a893e5a1915f65558d8a879e498"
   },
   "usr/local/bin/sunshine-webapp": {
    "mode": "755",
@@ -308,6 +320,10 @@
    "mode": "644",
    "sha256": "ff56df6dc8451e83751cb615d1e99063a8685f05f198cadb13c164212b3c56f4"
   },
+  "usr/share/libalpm/hooks/99-sunshine-bootmodes.hook": {
+   "mode": "644",
+   "sha256": "2e0e261c8ca76de1c1a158de29ecfa79a7f23369e3a8a16e8fe15f408f8619c2"
+  },
   "usr/share/plasma/look-and-feel/com.sunshineos.sunshine/contents/splash/Splash.qml": {
    "mode": "644",
    "sha256": "9480947003da4563c19330b07cd0e88e9db09005663aca71e6d6b5c003e866aa"
@@ -342,7 +358,7 @@
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "3eff1061750f99ab00e46f5156d5b36c2131d3b643cd5e1c96934d392c63be0a"
+   "sha256": "cba87e346b1c0b472c5e09013cb3c462727f020a4a660b72f58c40a526c15008"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -409,5 +425,5 @@
    "sha256": "87561584643287a2a4dfb0144a065f3b5b24515ce63f1b9127c2696cfbacff8f"
   }
  },
- "version": "2026.12.03.336"
+ "version": "2026.12.03.353"
 }
