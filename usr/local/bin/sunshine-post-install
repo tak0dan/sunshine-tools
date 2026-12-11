@@ -27,7 +27,7 @@ sun_run "Applying Sunshine identity" /usr/local/bin/sunshine-identity apply --qu
 # GRUB look: Sunshine theme (gray, charcoal, pastel orange); /boot is read by GRUB, so no btrfs compression there (see mount.conf)
 if [ -f etc/default/grub ]; then
   sed -i '/^#\?GRUB_THEME=/d;/^#\?GRUB_GFXMODE=/d;/^#\?GRUB_TERMINAL_OUTPUT=/d' etc/default/grub
-  printf '%s\n' 'GRUB_THEME="/usr/share/grub/themes/sunshine/theme.txt"' 'GRUB_GFXMODE=auto' 'GRUB_TERMINAL_OUTPUT=gfxterm' 'GRUB_GFXPAYLOAD_LINUX=keep' 'GRUB_DISABLE_BOOTNEXT=true' >> etc/default/grub
+  printf '%s\n' 'GRUB_THEME="/usr/share/grub/themes/sunshine/theme.txt"' 'GRUB_GFXMODE=1280x720,1280x800,1024x768,800x600,auto' 'GRUB_TERMINAL_OUTPUT=gfxterm' 'GRUB_GFXPAYLOAD_LINUX=keep' 'GRUB_DISABLE_BOOTNEXT=true' >> etc/default/grub
 fi
 # kernel image + standard (non-archiso) initramfs setup
 # GRUB cannot read btrfs files that end in a hole ("premature end of file"), and the unpacked image is sparse:
@@ -45,8 +45,10 @@ sun_run "Preparing the kernel for GRUB" densify_kernel || true
 cat > etc/mkinitcpio.d/linux.preset <<'EOP'
 ALL_config="/etc/mkinitcpio.conf"
 ALL_kver="/boot/vmlinuz-linux"
-PRESETS=('default')
+PRESETS=('default' 'fallback')
 default_image="/boot/initramfs-linux.img"
+fallback_image="/boot/initramfs-linux-fallback.img"
+fallback_options='-S autodetect'
 EOP
 echo 'HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont block encrypt filesystems fsck)' > etc/mkinitcpio.conf.d/sunshine.conf
 pacman-key --init >/dev/null 2>&1 && pacman-key --populate >/dev/null 2>&1
@@ -57,7 +59,13 @@ systemctl mask systemd-networkd-wait-online.service >/dev/null 2>&1
 case "$(systemd-detect-virt 2>/dev/null)" in
   oracle) systemctl enable vboxservice.service >/dev/null 2>&1 ;;
   vmware) systemctl enable vmtoolsd.service vmware-vmblock-fuse.service >/dev/null 2>&1 ;;
-  kvm|qemu) systemctl enable qemu-guest-agent.service spice-vdagentd.service >/dev/null 2>&1 ;;
+  kvm|qemu)
+    systemctl enable qemu-guest-agent.service >/dev/null 2>&1
+    # spice-vdagent is optional and is not included in every edition's base image.
+    if [ -e /usr/lib/systemd/system/spice-vdagentd.service ]; then
+      systemctl enable spice-vdagentd.service >/dev/null 2>&1
+    fi
+    ;;
 esac
 # the login screen starts on Plasma
 mkdir -p var/lib/sddm; printf '[Last]\nSession=/usr/share/sunshine/wayland-sessions/plasma.desktop\n' > var/lib/sddm/state.conf; chown -R sddm:sddm var/lib/sddm 2>/dev/null || true

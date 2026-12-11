@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Sunshine Welcome: first-run window and everyday helper for Sunshine OS."""
+import fcntl
 import os
 import shutil
 import subprocess
@@ -7,19 +8,31 @@ import sys
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont, QIcon, QPixmap
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QFrame, QGridLayout, QHBoxLayout,
-                             QLabel, QPushButton, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFrame, QGridLayout, QHBoxLayout,
+                             QLabel, QPushButton, QTextBrowser, QVBoxLayout, QWidget)
 
 sys.path.insert(0, "/usr/local/lib/sunshine/")
 try:
-    from i18n import tr
+    from i18n import _language as language, tr
 except ImportError:
     def tr(s):
         return s
 
+    def language():
+        return "en"
+
 LIVE = os.path.exists("/run/archiso")
 CONF_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "sunshine")
 NOSHOW = os.path.join(CONF_DIR, "welcome-disabled")
+HELP_DIR = os.environ.get("SUNSHINE_HELP_DIR", "/usr/share/sunshine/help")   # docs/FIRST-AID*.md, readable without a network
+HELP_ONLINE = "https://github.com/tak0dan/SunshineOS/blob/main/docs/FIRST-AID.md"
+# a command line is appended; the first one installed is used (not every desktop has konsole)
+TERMINALS = (["konsole", "--hide-menubar", "-e"], ["kgx", "-e"], ["gnome-terminal", "--"], ["xfce4-terminal", "-x"],
+             ["cosmic-term", "-e"], ["foot"], ["kitty"], ["xterm", "-e"])
+
+SETTINGS = {"KDE": "systemsettings", "XFCE": "xfce4-settings-manager", "BUDGIE": "budgie-control-center",
+            "GNOME": "gnome-control-center", "COSMIC": "cosmic-settings", "X-CINNAMON": "cinnamon-settings",
+            "MATE": "mate-control-center", "LXQT": "lxqt-config"}
 
 STYLE = """
 QWidget { background: #1e1b2e; color: #f3eefc; font-size: 14px; }
@@ -44,14 +57,82 @@ def run(cmd):
 
 
 def terminal(script, title="Sunshine OS"):
-    run(["konsole", "--hide-menubar", "-p", f"tabtitle={title}", "-e", "bash", "-c", script])
+    for term in TERMINALS:
+        if shutil.which(term[0]):
+            command = list(term)
+            if term[0] == "konsole":
+                command[1:1] = ["-p", f"tabtitle={title}"]
+            run(command + ["bash", "-c", script])
+            return True
+    return False
+
+
+def settings_command():
+    """The settings application of the running desktop, else any installed one."""
+    here = os.environ.get("XDG_CURRENT_DESKTOP", "").upper().split(":")
+    for command in [SETTINGS[d] for d in here if d in SETTINGS] + list(SETTINGS.values()):
+        if shutil.which(command):
+            return command
+    return None
+
+
+def settings():
+    command = settings_command()
+    if command:
+        run([command])
+    else:
+        terminal("echo 'No settings application is installed on this desktop.'; echo; read -rp 'Press Enter to close.'", "Settings")
+
+
+def first_aid():
+    """The first-aid sheet in the user's language (English when there is no translation), or None."""
+    for name in ((f"FIRST-AID.{language()}.md", "FIRST-AID.md")):
+        try:
+            with open(os.path.join(HELP_DIR, name), encoding="utf-8") as sheet:
+                return sheet.read()
+        except OSError:
+            pass
+    return None
+
+
+def report():
+    terminal("sunshine-support; echo; read -rp 'Press Enter to close.'", "Support report")
+
+
+def drivers():
+    terminal("sunshine-drivers detect; echo; read -rp 'Install what is recommended now? [y/N] ' a; "
+             "if [ \"${a,,}\" = y ]; then sunshine-drivers install && echo && echo 'Restart the computer if a graphics driver was installed.'; fi; "
+             "echo; read -rp 'Press Enter to close.'", "Drivers")
+
+
+class Help(QDialog):
+    def __init__(self, text, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Help"))
+        self.resize(860, 600)
+        layout = QVBoxLayout(self)
+        view = QTextBrowser()
+        view.setMarkdown(text)
+        view.setOpenExternalLinks(True)
+        layout.addWidget(view)
+        row = QHBoxLayout()
+        for label, fn in ((tr("Make a support report"), report),
+                          (tr("Arch wiki (online)"), lambda: run(["xdg-open", "https://wiki.archlinux.org/"]))):
+            b = QPushButton(label)
+            b.clicked.connect(lambda checked=False, f=fn: f())
+            row.addWidget(b)
+        row.addStretch(1)
+        close = QPushButton(tr("Close"))
+        close.clicked.connect(self.close)
+        row.addWidget(close)
+        layout.addLayout(row)
 
 
 class Welcome(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Welcome to Sunshine OS")
-        self.setMinimumSize(860, 560)
+        self.setWindowTitle(tr("Welcome to Sunshine OS"))
+        self.setMinimumWidth(860)   # no minimum height: the layout knows what its buttons need
         outer = QVBoxLayout(self)
         outer.setContentsMargins(32, 28, 32, 20)
         outer.setSpacing(14)
@@ -63,14 +144,14 @@ class Welcome(QWidget):
         if not pm.isNull():
             logo.setPixmap(pm.scaled(72, 72, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
             head.addWidget(logo)
-        t = QLabel("Welcome to Sunshine OS")
+        t = QLabel(tr("Welcome to Sunshine OS"))
         t.setObjectName("title")
         head.addWidget(t, 1)
         outer.addLayout(head)
         self.setWindowIcon(QIcon("/usr/share/sunshine/logos/welcome.png"))
-        s = QLabel("A friendly start. Everything you need is one click away."
+        s = QLabel(tr("A friendly start. Everything you need is one click away.")
                    if not LIVE else
-                   "You are running the live session. Nothing is changed on your computer until you install.")
+                   tr("You are running the live session. Nothing is changed on your computer until you install."))
         s.setObjectName("sub")
         s.setWordWrap(True)
         outer.addWidget(s)
@@ -93,11 +174,13 @@ class Welcome(QWidget):
             (tr("🛟  Restore points\nUndo a bad change (snapshots)"), self.snapshots),
             (tr("🎨  Restore visuals\nPull the latest themes and apply them (works offline too)"), lambda: terminal("sunshine-restore-visuals; echo; read -rp 'Press Enter to close.'", "Restore visuals")),
             (tr("🌐  Enable Flathub\nThousands more apps"), self.flathub),
-            (tr("⚙  Settings\nLook, keyboard, language, network"), lambda: run(["systemsettings"])),
+            (tr("⚙  Settings\nLook, keyboard, language, network"), settings),
             (tr("🧰  Toolbox\nHealth check, clean up, repair"), lambda: run(["sunshine-toolbox"])),
             (tr("📱  Phone\nPair a phone: files, notifications"), lambda: run(["kdeconnect-app"])),
             (tr("🎧  AirPods\nBattery and noise control"), lambda: run(["sunshine-pods"])),
             (tr("🐣  Pet\nYour virtual pet"), lambda: run(["sunshine-pet"])),
+            *([] if LIVE else [(tr("🖥  Drivers\nSee what this computer needs"), drivers)]),
+            (tr("📋  Support report\nOne file for whoever helps you"), report),
             (tr("❓  Help && tips\nWhat to do if something is wrong"), self.tips),
         ]
         for i, (label, fn) in enumerate(items):
@@ -157,11 +240,32 @@ class Welcome(QWidget):
                  "echo; read -rp 'Press Enter to close.'", "Flathub")
 
     def tips(self):
-        run(["xdg-open", "https://wiki.archlinux.org/"])
+        text = first_aid()
+        if text is None:
+            run(["xdg-open", HELP_ONLINE])
+            return
+        self.help = Help(text, self)
+        self.help.show()
+
+
+def first_instance():
+    """True when no other Welcome window of this user is open: Hyprland starts one itself and may also run XDG autostart."""
+    path = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or f"/tmp", f"sunshine-welcome-{os.getuid()}.lock")
+    try:
+        lock = open(path, "a")
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return False
+    except OSError:
+        return True
+    first_instance.lock = lock          # held until the process ends
+    return True
 
 
 def main():
     if "--autostart" in sys.argv and os.path.exists(NOSHOW):
+        return 0
+    if not first_instance() and "--autostart" in sys.argv:
         return 0
     app = QApplication(sys.argv)
     app.setDesktopFileName("sunshine-welcome")

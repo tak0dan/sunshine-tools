@@ -1,9 +1,10 @@
 # The Sunshine OS app catalogue: ONE list for the installer (checkboxes, groups), the store and the first update.
 # Each [[app]]:
-#   id          short name; the meta-package is sunshine-app-<id>
+#   id          short name (there are no wrapper packages: an app is its packages below, under their upstream names)
 #   name, desc  what the user sees
 #   group       System | Development | Internet | Media and games | Notes and AI | Everyday
 #   pacman      packages from the official repos (installed with the system)
+#   sunshine    packages from the [sunshine] repository: Sunshine-specific tools only (sunshine-*), or upstream packages it builds under their own name
 #   aur         packages from the AUR (installed by the AUR helper at the first online update; we do not host third-party binaries)
 #   webapp      { url, name } a web service wrapped as an app window (needs a browser; Chromium-based browsers open it as an app)
 #   setup       a Sunshine setup script that finishes the job (runs after the packages)
@@ -105,6 +106,7 @@ name = "Outlook"
 group = "Internet"
 desc = "Microsoft Outlook mail (web app window)"
 webapp = { url = "https://outlook.live.com/mail/", name = "Outlook" }
+sunshine = ["sunshine-webapp-outlook"]
 [[app]]
 id = "whatsapp"
 name = "WhatsApp"
@@ -113,6 +115,7 @@ desc = "WhatsApp Web as an app window"
 webapp = { url = "https://web.whatsapp.com/", name = "WhatsApp" }
 
 # ------------------------------------------------------------------ Media and games
+sunshine = ["sunshine-webapp-whatsapp"]
 [[app]]
 id = "spotify"
 name = "Spotify"
@@ -125,6 +128,7 @@ name = "Netflix"
 group = "Media and games"
 desc = "Netflix as an app window"
 webapp = { url = "https://www.netflix.com/", name = "Netflix" }
+sunshine = ["sunshine-webapp-netflix"]
 [[app]]
 id = "steam"
 name = "Steam"
@@ -257,6 +261,14 @@ name = "BlackArch repository"
 group = "System"
 desc = "Adds the BlackArch security-tools repository (downloads and verifies the official strap script)"
 setup = "blackarch"
+sunshine = ["sunshine-blackarch-repo"]
+[[app]]
+id = "autorotate"
+name = "Screen auto-rotation"
+group = "System"
+desc = "Rotates the screen, touch and pen with convertibles and tablets (ticked automatically on a Lenovo Yoga)"
+pacman = ["iio-sensor-proxy"]
+setup = "autorotate"
 [[app]]
 id = "printing"
 name = "Printer support"
@@ -306,6 +318,7 @@ name = "Notion"
 group = "Notes and AI"
 desc = "Notion as an app window"
 webapp = { url = "https://www.notion.so/", name = "Notion" }
+sunshine = ["sunshine-webapp-notion"]
 [[app]]
 id = "claude"
 name = "Claude (CLI and desktop)"
@@ -334,13 +347,15 @@ id = "desktop-gnome"
 name = "GNOME desktop"
 group = "Desktops"
 desc = "A focused, modern desktop; choose it at the login screen"
-pacman = ["gnome-shell", "gnome-session", "gnome-control-center", "nautilus", "gnome-console", "gnome-text-editor", "gnome-system-monitor"]
+pacman = ["gnome-shell", "gnome-session", "gnome-control-center", "nautilus", "gnome-console", "gnome-text-editor", "gnome-system-monitor", "gnome-tweaks", "gnome-shell-extension-dash-to-panel", "gnome-shell-extension-arc-menu", "gnome-shell-extension-appindicator", "xdg-desktop-portal-gnome", "breeze", "breeze-gtk", "breeze-icons", "breeze-cursors", "plasma-integration", "noto-fonts"]
+sunshine = ["flat-remix-gtk"]
 [[app]]
 id = "desktop-xfce"
 name = "Xfce desktop"
 group = "Desktops"
-desc = "Light and traditional"
-pacman = ["xfce4-session", "xfce4-panel", "xfdesktop", "xfwm4", "xfce4-settings", "thunar", "xfce4-terminal", "xfce4-whiskermenu-plugin"]
+desc = "Minimal Sunshine styling; light and traditional"
+pacman = ["xfce4-session", "xfce4-panel", "xfdesktop", "xfwm4", "xfce4-settings", "thunar", "xfce4-terminal", "xfce4-whiskermenu-plugin", "xfce4-docklike-plugin", "xfce4-pulseaudio-plugin", "xfce4-notifyd", "xfce4-power-manager", "xfce4-screensaver", "breeze", "breeze-gtk", "breeze-icons", "breeze-cursors", "plasma-integration", "noto-fonts"]
+sunshine = ["flat-remix-gtk"]
 [[app]]
 id = "desktop-cinnamon"
 name = "Cinnamon desktop"
@@ -371,3 +386,15 @@ name = "Sway (tiling)"
 group = "Desktops"
 desc = "i3-style tiling on Wayland"
 pacman = ["sway", "swaybg", "swayidle", "swaylock", "waybar", "foot", "wofi", "grim", "slurp"]
+[[app]]
+id = "desktop-niri"
+name = "Niri (scrolling tiling)"
+group = "Desktops"
+desc = "Scrollable tiling on Wayland, with the Sunshine Hyprland dotfiles and shell"
+pacman = ["niri", "xwayland-satellite", "xdg-desktop-portal-gnome", "xdg-desktop-portal-gtk", "fuzzel", "foot", "waybar", "grim", "slurp", "wl-clipboard", "cliphist", "playerctl", "brightnessctl"]
+[[app]]
+id = "desktop-cosmic"
+name = "COSMIC desktop"
+group = "Desktops"
+desc = "System76's Rust desktop"
+pacman = ["cosmic-app-library", "cosmic-applets", "cosmic-bg", "cosmic-comp", "cosmic-files", "cosmic-greeter", "cosmic-idle", "cosmic-initial-setup", "cosmic-launcher", "cosmic-monitor", "cosmic-notifications", "cosmic-osd", "cosmic-osk", "cosmic-panel", "cosmic-player", "cosmic-randr", "cosmic-screenshot", "cosmic-session", "cosmic-settings", "cosmic-settings-daemon", "cosmic-sound-theme", "cosmic-store", "cosmic-terminal", "cosmic-text-editor", "cosmic-theme-bundles", "cosmic-viewer", "cosmic-wallpapers", "cosmic-workspaces", "popsicle", "xdg-desktop-portal-cosmic"]

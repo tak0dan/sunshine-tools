@@ -15,7 +15,8 @@ set -u
 R=${SUNSHINE_ROOT:-}                       # test seam: a fake root; empty on a real system
 SLOT=@sunshine-rollback; FAILED=@sunshine-failed
 ENV=$R/boot/efi/sunshine/bootstate
-SNIPPET=$R/etc/grub.d/06_sunshine_bootguard
+SNIPPET=$R/etc/grub.d/15_sunshine_bootguard     # after 10_linux: its menu entry must never be entry 0, the default
+OLD_SNIPPET=$R/etc/grub.d/06_sunshine_bootguard
 UNIT=$R/etc/systemd/system/sunshine-bootguard.service
 CFG=$R/boot/grub/grub.cfg
 TOP=$R/run/sunshine/btrfs-top
@@ -27,6 +28,17 @@ fsroot() { findmnt -no FSROOT / 2>/dev/null | head -1; }
 get() { [ -f "$ENV" ] && grub-editenv "$ENV" list 2>/dev/null | sed -n "s/^$1=//p"; }
 put() { grub-editenv "$ENV" set "$@" && sync "$ENV" || die "cannot write $ENV"; }
 boot_id() { cat "$R/proc/sys/kernel/random/boot_id" 2>/dev/null; }
+good_boot() {
+  local options kernel
+  options=$(findmnt -no OPTIONS / 2>/dev/null) || die "cannot check whether the root filesystem is writable"
+  [[ ",$options," == *,rw,* ]] || die "the root filesystem is read-only: this boot does not count as good"
+  kernel=$(uname -r)
+  [ -d "$R/usr/lib/modules/$kernel" ] || die "kernel modules for $kernel are missing: this boot does not count as good"
+  systemctl is-failed --quiet local-fs.target && die "a local filesystem failed to mount: this boot does not count as good"
+  if systemctl is-enabled --quiet display-manager.service 2>/dev/null && ! systemctl is-active --quiet display-manager.service; then   # a system without a login screen is fine
+    die "the login screen is not running: this boot does not count as good"
+  fi
+}
 
 why_not() { # prints why the guard cannot protect this system; silent and 0 when it can
   [ -d "$R/sys/firmware/efi" ] || { echo "it needs UEFI"; return 1; }
@@ -58,6 +70,17 @@ move_nested() { # from to
 finish_swap() {
   if [ -e "$TOP/$SLOT" ] && [ ! -e "$TOP/$FAILED" ]; then mv -T "$TOP/$SLOT" "$TOP/$FAILED" || die "cannot rename the replaced system"; fi
   move_nested "$FAILED" @ || die "the system was restored, but a subvolume inside the replaced one could not be moved: it is still in $FAILED"
+  # the installer also puts the same loader on the firmware's fallback path: refresh that one only when it is ours
+  local fallback_is_ours=
+  cmp -s "$R/boot/efi/EFI/BOOT/BOOTX64.EFI" "$R/boot/efi/EFI/SunshineOS/grubx64.efi" && fallback_is_ours=1
+  grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=SunshineOS --recheck || die "the system is back, but GRUB could not be reinstalled; the rollback remains pending"
+  [ -z "$fallback_is_ours" ] || grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --recheck || die "the system is back, but GRUB on the fallback path could not be reinstalled; the rollback remains pending"
+  grub-mkconfig -o /boot/grub/grub.cfg || die "GRUB was reinstalled, but its menu could not be rebuilt; the rollback remains pending"
+  if mkdir -p "$R/var/lib/sunshine" && printf '%s\n' 'The last update did not start. Sunshine OS restored the earlier system.' > "$R/var/lib/sunshine/rollback-notice"; then
+    chmod 644 "$R/var/lib/sunshine/rollback-notice"
+  else
+    say "the rollback finished, but its desktop notice could not be saved"
+  fi
   rm -f "$MARK"
   grub-editenv "$ENV" unset sun_kernel sun_initrd sun_cmdline sun_bootid
   put sun_state=rolledback
@@ -78,6 +101,7 @@ commit() { # running from the copy: make it the system
 arm() {
   [ -x "$SNIPPET" ] || return 0                       # not switched on: say nothing
   [ ! -e "$R/run/archiso" ] || return 0
+  if [ -z "$R" ] && systemd-detect-virt --chroot --quiet; then say "inside a chroot: no copy is made"; return 0; fi   # repair or installer chroot: nothing is booted from here
   local r state kernel k f initrd= cmdline uuid
   r=$(why_not) || die "not protecting this update: $r"
   state=$(get sun_state)
@@ -103,6 +127,7 @@ arm() {
   mkdir -p "$(dirname "$ENV")" && rm -f "$ENV" && grub-editenv "$ENV" create || die "cannot create $ENV"   # first: no menu entry for a copy being replaced
   drop "$SLOT"
   btrfs subvolume snapshot "$TOP/@" "$TOP/$SLOT" >/dev/null || die "could not copy the system"
+  rm -f "$TOP/$SLOT/var/lib/pacman/db.lck"   # arm runs inside a pacman transaction: a restored copy must not come back locked
   put sun_state=armed "sun_bootid=$(boot_id)" "sun_kernel=/$SLOT/boot/$kernel" "sun_initrd=$initrd" "sun_cmdline=${cmdline% } sunshine.rollback=1"
   say "the working system is kept: if the update does not boot three times, it comes back by itself"
 }
@@ -123,8 +148,10 @@ confirm() {
     case "$state" in try[123]) put sun_state=armed ;; esac    # GRUB counted a resume from hibernation: that was not a boot
     return 0
   fi
-  if systemctl is-enabled --quiet display-manager.service 2>/dev/null && ! systemctl is-active --quiet display-manager.service; then
-    die "the login screen is not running: this boot does not count as good"
+  if ! (good_boot); then
+    # a pending update that gives a broken system: restart by itself, so GRUB counts the next try and at last brings back the copy
+    case "$state" in try[123]) shutdown -r +1 "Sunshine OS: the update did not start properly, restarting (cancel with: sudo shutdown -c)" || true ;; esac
+    exit 1
   fi
   put sun_state=good
   say "the update booted"
@@ -184,7 +211,7 @@ mkconfig() {
   rm -f "$CFG.bootguard"; return 1
 }
 disable() {
-  rm -f "$SNIPPET"
+  rm -f "$SNIPPET" "$OLD_SNIPPET"
   systemctl disable sunshine-bootguard.service >/dev/null 2>&1
   rm -f "$UNIT" "$ENV"
   mkconfig || die "switched off, but the boot menu could not be rebuilt: run sudo grub-mkconfig -o /boot/grub/grub.cfg"
@@ -193,10 +220,12 @@ enable() {
   local r; r=$(why_not) || die "cannot be used here: $r"
   mkdir -p "$(dirname "$SNIPPET")" "$(dirname "$UNIT")" "$(dirname "$ENV")"
   printf '#!/bin/sh\n[ -x /usr/local/bin/sunshine-bootguard ] || exit 0\nexec /usr/local/bin/sunshine-bootguard grub-snippet\n' > "$SNIPPET" && chmod 755 "$SNIPPET" || die "cannot write $SNIPPET"
+  rm -f "$OLD_SNIPPET"
   cat > "$UNIT" <<'UNITFILE'
 [Unit]
 Description=Sunshine OS boot guard: this boot reached the desktop
 After=graphical.target systemd-hibernate.service systemd-hybrid-sleep.service systemd-suspend-then-hibernate.service
+Before=boot-complete.target
 ConditionPathExists=!/run/archiso
 
 [Service]
@@ -207,10 +236,11 @@ ExecStart=/usr/local/bin/sunshine-bootguard confirm
 
 [Install]
 WantedBy=graphical.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+RequiredBy=boot-complete.target
 UNITFILE
   [ -f "$ENV" ] || grub-editenv "$ENV" create || die "cannot create $ENV"
   if systemctl enable sunshine-bootguard.service >/dev/null && mkconfig && grep -q 'function sunshine_count' "$CFG"; then
-    say "on. The next sunshine-update is protected."
+    say "on. The next package transaction is protected."
   else
     disable; die "could not be switched on; nothing was changed"
   fi

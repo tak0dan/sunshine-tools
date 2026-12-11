@@ -1,35 +1,45 @@
 #!/usr/bin/env bash
-# Sunshine OS performance profile: the tuning Garuda (performance-tweaks, ananicy), CachyOS (sysctl, udev, zram) and SteamOS ship, as one switch.
+# Sunshine OS performance profile: the tuning CachyOS (sysctl, udev, zram) and SteamOS ship, as one switch.
 # Every change is a small file under /etc, so `off` removes exactly what `on` wrote; nothing in your own configuration is edited.
 #   sunshine-performance status     what is on and what the numbers are
 #   sunshine-performance on         apply the profile (the installer does this by default)
 #   sunshine-performance off        take it away again
 #   sunshine-performance bench      boot time, memory, slowest services, disk scheduler (to compare before and after)
-[ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"
+ROOT=${SUNSHINE_PERF_ROOT:-}   # tests only: the files are written below it
+[ "$(id -u)" -eq 0 ] || [ -n "$ROOT" ] || exec sudo "$0" "$@"
 [ -r /usr/local/lib/sunshine/ui.sh ] && . /usr/local/lib/sunshine/ui.sh || { sec() { echo "* $*"; }; ok() { echo "+ $*"; }; bad() { echo "x $*"; }; loc() { printf '%s' "$*"; }; Y=; G=; R=; B=; N=; }
-F_SYSCTL=/etc/sysctl.d/99-sunshine-performance.conf
-F_UDEV=/etc/udev/rules.d/60-sunshine-ioschedulers.rules
-F_JOURNAL=/etc/systemd/journald.conf.d/50-sunshine.conf
-F_TIMEOUT=/etc/systemd/system.conf.d/50-sunshine-timeouts.conf
-F_MAKEPKG=/etc/makepkg.conf.d/sunshine.conf
-F_ZRAM=/etc/systemd/zram-generator.conf
-F_CORE=/etc/systemd/coredump.conf.d/50-sunshine.conf
-F_WDT=/etc/modprobe.d/sunshine-no-watchdog.conf
-F_THP=/etc/tmpfiles.d/sunshine-thp.conf
-F_WB=/etc/udev/rules.d/61-sunshine-writeback.rules
-F_NTSYNC=/etc/modules-load.d/sunshine-ntsync.conf
-F_NOFILE=/etc/systemd/system.conf.d/60-sunshine-limits.conf
-F_NTP=/etc/systemd/timesyncd.conf.d/10-sunshine.conf
-F_KHUGE=/etc/tmpfiles.d/sunshine-thp-shrinker.conf
-F_CLEAN=/etc/tmpfiles.d/sunshine-coredump-age.conf
-F_USER_TIMEOUT=/etc/systemd/user.conf.d/50-sunshine-timeouts.conf
+F_SYSCTL=$ROOT/etc/sysctl.d/99-sunshine-performance.conf
+F_UDEV=$ROOT/etc/udev/rules.d/60-sunshine-ioschedulers.rules
+F_JOURNAL=$ROOT/etc/systemd/journald.conf.d/50-sunshine.conf
+F_TIMEOUT=$ROOT/etc/systemd/system.conf.d/50-sunshine-timeouts.conf
+F_MAKEPKG=$ROOT/etc/makepkg.conf.d/sunshine.conf
+F_ZRAM=$ROOT/etc/systemd/zram-generator.conf
+F_OPTOUT=$ROOT/etc/sunshine/no-performance   # "off" leaves it, so no later run turns the profile back on by itself
+F_CORE=$ROOT/etc/systemd/coredump.conf.d/50-sunshine.conf
+F_WDT=$ROOT/etc/modprobe.d/sunshine-no-watchdog.conf
+F_THP=$ROOT/etc/tmpfiles.d/sunshine-thp.conf
+F_WB=$ROOT/etc/udev/rules.d/61-sunshine-writeback.rules
+F_NTSYNC=$ROOT/etc/modules-load.d/sunshine-ntsync.conf
+F_NOFILE=$ROOT/etc/systemd/system.conf.d/60-sunshine-limits.conf
+F_NTP=$ROOT/etc/systemd/timesyncd.conf.d/10-sunshine.conf
+F_KHUGE=$ROOT/etc/tmpfiles.d/sunshine-thp-shrinker.conf
+F_CLEAN=$ROOT/etc/tmpfiles.d/sunshine-coredump-age.conf
+F_USER_TIMEOUT=$ROOT/etc/systemd/user.conf.d/50-sunshine-timeouts.conf
+F_OOM=$ROOT/etc/default/earlyoom
+F_ZRAM_RULE=$ROOT/etc/udev/rules.d/30-sunshine-zram.rules
+F_BBR=$ROOT/etc/modules-load.d/sunshine-bbr.conf
 
+# the package ships /etc/default/earlyoom, so "it exists" says nothing: pacman knows whether somebody changed it
+oom_is_yours() { [ -f "$F_OOM" ] && LC_ALL=C pacman -Qii earlyoom 2>/dev/null | grep -qE '/etc/default/earlyoom \[modified\]'; }
+may_install() { [ "${SUNSHINE_PERF_NO_INSTALL:-0}" != 1 ]; }   # the first-boot unit only configures what the image has
 on() {
+  rm -f "$F_OPTOUT"
+  mkdir -p "$(dirname "$F_ZRAM")" "$(dirname "$F_SYSCTL")" "$(dirname "$F_UDEV")" "$(dirname "$F_ZRAM_RULE")" "$(dirname "$F_BBR")" "$(dirname "$F_WDT")" "$(dirname "$F_THP")"
   sec "Memory and swap"
   # compressed swap in RAM is faster than any disk; with it the kernel should swap early and in single pages
-  # CachyOS and Garuda use zram-size = ram. That is only safe to raise on a desktop with enough RAM:
+  # CachyOS uses zram-size = ram. That is only safe to raise on a desktop with enough RAM:
   # keep the smaller pool on laptops, machines with less than 8 GiB and virtual machines.
-  if [ ! -f "$F_ZRAM" ]; then
+  if [ ! -f "$F_ZRAM" ] || grep -qxE '# SUNSHINE(-DEFAULT)?' "$F_ZRAM"; then   # never a file somebody else wrote
     mem_mb=$(awk '/MemTotal:/{print int($2/1024)}' /proc/meminfo)
     has_battery=0
     for b in /sys/class/power_supply/BAT*; do [ -e "$b" ] && has_battery=1; done
@@ -41,7 +51,7 @@ on() {
   fi
   cat > "$F_SYSCTL" <<EOF
 # Sunshine OS performance profile (sunshine-performance on/off)
-vm.swappiness = 100
+vm.swappiness = $([ -e "${SUNSHINE_PERF_SYS:-/sys}/block/zram0" ] && echo 150 || echo 100)
 vm.page-cluster = 0
 vm.vfs_cache_pressure = 50
 vm.dirty_bytes = 268435456
@@ -53,15 +63,15 @@ net.core.netdev_max_backlog = 16384
 net.ipv4.tcp_fastopen = 3
 net.ipv4.tcp_congestion_control = bbr
 net.core.default_qdisc = fq
-# CachyOS 70-cachyos-settings.conf and SteamOS via Garuda 20-sched.conf
+# CachyOS 70-cachyos-settings.conf and SteamOS 20-sched.conf
 fs.file-max = 2097152
-# SteamOS via Garuda 20-net-timeout.conf: games that die and restart need their TCP ports back
+# SteamOS 20-net-timeout.conf: games that die and restart need their TCP ports back
 net.ipv4.tcp_fin_timeout = 5
 EOF
-  echo tcp_bbr > /etc/modules-load.d/sunshine-bbr.conf
+  echo tcp_bbr > "$F_BBR"
   sysctl --system >/dev/null 2>&1; ok "$(loc "kernel settings applied (swap tuned for zram, bigger map count for games, BBR network)")"
-  if pacman -Qq earlyoom >/dev/null 2>&1 || pacman -S --noconfirm --needed earlyoom >/dev/null 2>&1; then
-    mkdir -p /etc/default; grep -q SUNSHINE /etc/default/earlyoom 2>/dev/null || printf '# SUNSHINE\nEARLYOOM_ARGS="-r 3600 -m 4 -s 4 --avoid (^|/)(init|systemd|sshd|Xorg|plasmashell|kwin_wayland|sddm)$ --prefer (^|/)(chrome|firefox|zen|electron|java)$"\n' > /etc/default/earlyoom
+  if pacman -Qq earlyoom >/dev/null 2>&1 || { may_install && pacman -S --noconfirm --needed earlyoom >/dev/null 2>&1; }; then
+    mkdir -p "$(dirname "$F_OOM")"; oom_is_yours || grep -q SUNSHINE "$F_OOM" 2>/dev/null || printf '# SUNSHINE\nEARLYOOM_ARGS="-r 3600 -m 4 -s 4 --avoid (^|/)(init|systemd|sshd|Xorg|plasmashell|kwin_wayland|sddm)$ --prefer (^|/)(chrome|firefox|zen|electron|java)$"\n' > "$F_OOM"
     systemctl enable --now earlyoom.service >/dev/null 2>&1 && ok "$(loc "earlyoom keeps the desktop alive when memory runs out")"
   else echo "$(loc "earlyoom could not be installed (offline?): skipped")"; fi
   sec "Disk"
@@ -76,17 +86,16 @@ EOF
   sec "System"
   mkdir -p "$(dirname "$F_JOURNAL")" "$(dirname "$F_TIMEOUT")" "$(dirname "$F_MAKEPKG")" "$(dirname "$F_CORE")" "$(dirname "$F_USER_TIMEOUT")"
   printf '[Journal]\nSystemMaxUse=300M\nRuntimeMaxUse=100M\n' > "$F_JOURNAL"
-  printf '[Manager]\nDefaultTimeoutStopSec=10s\nDefaultTimeoutStartSec=30s\nDefaultTimeoutAbortSec=10s\nDefaultLimitNOFILE=1048576\n' > "$F_TIMEOUT"
+  printf '[Manager]\nDefaultTimeoutStopSec=10s\nDefaultTimeoutStartSec=30s\nDefaultTimeoutAbortSec=10s\n' > "$F_TIMEOUT"
   printf '[Manager]\nDefaultTimeoutStopSec=10s\nDefaultTimeoutAbortSec=10s\n' > "$F_USER_TIMEOUT"
   printf '[Coredump]\nStorage=external\nMaxUse=500M\nKeepFree=2G\n' > "$F_CORE"
-  # CachyOS and Garuda drop coredumps older than three days.
+  # CachyOS drops coredumps older than three days.
   printf 'e /var/lib/systemd/coredump - - - 3d\n' > "$F_CLEAN"
   systemd-tmpfiles --create "$F_CLEAN" >/dev/null 2>&1
   # builds use every core, packages are compressed with every core
   printf 'MAKEFLAGS="-j%s"\nCOMPRESSZST=(zstd -c -T0 --auto-threads=logical -)\n' "$(nproc)" > "$F_MAKEPKG"
   [ -d /etc/makepkg.conf.d ] && grep -q 'makepkg.conf.d' /etc/makepkg.conf 2>/dev/null || true
   # ideas from CachyOS-Settings
-  printf 'blacklist iTCO_wdt\nblacklist sp5100_tco\nblacklist wdat_wdt\n' > "$F_WDT"                      # hardware watchdogs only slow down shutdown
   printf 'w! /sys/kernel/mm/transparent_hugepage/defrag - - - - defer+madvise\n' > "$F_THP"; systemd-tmpfiles --create "$F_THP" >/dev/null 2>&1
   # CachyOS thp-shrinker.conf: this knob only exists on 6.12+ kernels.
   if [ -e /sys/kernel/mm/transparent_hugepage/khugepaged/max_ptes_none ]; then
@@ -106,21 +115,24 @@ ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="mmcblk[
 ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", ENV{ID_BUS}=="usb", ATTR{bdi/strict_limit}="1", ATTR{bdi/max_bytes}="16777216"
 EOT
   # zram is cheaper than disk: prefer swapping anonymous pages (swappiness above 100 is allowed since kernel 5.8) and keep zswap out of its way
-  cat > /etc/udev/rules.d/30-sunshine-zram.rules <<'EOT'
+  cat > "$F_ZRAM_RULE" <<'EOT'
 ACTION=="change", KERNEL=="zram0", ATTR{initstate}=="1", SYSCTL{vm.swappiness}="150", RUN+="/bin/sh -c 'echo N > /sys/module/zswap/parameters/enabled'"
 EOT
   ok "$(loc "journal capped, quick service stop, builds and package compression use all cores")"
-  ok "$(loc "watchdogs off, NTSync for Wine, writeback caps for USB sticks and HDDs, sane time servers")"
-  if pacman -Si ananicy-cpp >/dev/null 2>&1; then
+  rm -f "$F_WDT"   # earlier profiles blacklisted the hardware watchdogs; a hung system needs them
+  ok "$(loc "NTSync for Wine, writeback caps for USB sticks and HDDs, sane time servers")"
+  if may_install && pacman -Si ananicy-cpp >/dev/null 2>&1; then
     # shellcheck disable=SC2046 # intentionally empty when the optional rules package is absent
     pacman -S --noconfirm --needed ananicy-cpp $(pacman -Si cachyos-ananicy-rules >/dev/null 2>&1 && echo cachyos-ananicy-rules) >/dev/null 2>&1 && systemctl enable --now ananicy-cpp.service >/dev/null 2>&1 && ok "$(loc "ananicy-cpp gives games and the desktop priority over background work")"
   else echo "$(loc "ananicy-cpp is not in the enabled repositories (Chaotic-AUR has it): skipped")"; fi
   ok "$(loc "profile is on")"; echo "$(loc "A restart applies everything; check the numbers with: sunshine-performance bench")"
 }
 off() {
-  rm -f "$F_SYSCTL" "$F_UDEV" "$F_JOURNAL" "$F_TIMEOUT" "$F_USER_TIMEOUT" "$F_MAKEPKG" "$F_CORE" "$F_CLEAN" "$F_WDT" "$F_THP" "$F_KHUGE" "$F_WB" "$F_NTSYNC" "$F_NOFILE" "$F_NTP" /etc/udev/rules.d/30-sunshine-zram.rules /etc/modules-load.d/sunshine-bbr.conf
-  grep -q '^# SUNSHINE$' "$F_ZRAM" 2>/dev/null && rm -f "$F_ZRAM"   # only the config on wrote, never a pre-existing one
-  sed -i '/^# SUNSHINE$/,$d' /etc/default/earlyoom 2>/dev/null
+  mkdir -p "$(dirname "$F_OPTOUT")" && : > "$F_OPTOUT"
+  rm -f "$F_SYSCTL" "$F_UDEV" "$F_JOURNAL" "$F_TIMEOUT" "$F_USER_TIMEOUT" "$F_MAKEPKG" "$F_CORE" "$F_CLEAN" "$F_WDT" "$F_THP" "$F_KHUGE" "$F_WB" "$F_NTSYNC" "$F_NOFILE" "$F_NTP" "$F_ZRAM_RULE" "$F_BBR"
+  # only a config "on" wrote: put the shipped default back, so zram does not disappear with the profile
+  grep -qx '# SUNSHINE' "$F_ZRAM" 2>/dev/null && printf '# SUNSHINE-DEFAULT\n[zram0]\nzram-size = min(ram / 2, 8192)\ncompression-algorithm = zstd\n' > "$F_ZRAM"
+  sed -i '/^# SUNSHINE$/,$d' "$F_OOM" 2>/dev/null
   systemctl disable --now earlyoom.service ananicy-cpp.service >/dev/null 2>&1
   sysctl --system >/dev/null 2>&1; udevadm control --reload >/dev/null 2>&1
   ok "$(loc "profile removed (running zram swap and installed packages stay until reboot)")"

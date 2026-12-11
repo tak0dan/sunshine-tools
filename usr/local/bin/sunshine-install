@@ -5,7 +5,9 @@
 #   [SUNSHINE_HOSTNAME=.. SUNSHINE_TZ=Europe/Madrid SUNSHINE_LOCALE=en_US.UTF-8
 #    SUNSHINE_KEYMAP=us SUNSHINE_FS=ext4|btrfs SUNSHINE_ENCRYPT=yes
 #    SUNSHINE_LUKS_PASS_FILE=/path/to/secret
-#    SUNSHINE_SWAP=swap|hibernate|none (default swap; none: zram only) SUNSHINE_SWAP_SIZE=ram|2xram (default ram)]
+#    SUNSHINE_SWAP=swap|hibernate|none (default swap; none: zram only) SUNSHINE_SWAP_SIZE=ram|2xram (default ram)
+#    SUNSHINE_AUTOROTATE=yes|no (screen auto-rotation; default: yes on a Lenovo Yoga, no anywhere else)
+#    SUNSHINE_FLAVOR=SUN SUNSHINE_MOONS=a,b (which sun, and its moons)]
 # Secrets are read from files, never from command-line arguments or environment values.
 set -uo pipefail
 
@@ -116,10 +118,13 @@ LOCALE=${SUNSHINE_LOCALE:-en_US.UTF-8}
 KEYMAP=${SUNSHINE_KEYMAP:-us}
 FS=${SUNSHINE_FS:-btrfs}
 FLAVOR=${SUNSHINE_FLAVOR:-sol}          # which star the system becomes: sunshine-flavor list
+MOONS=${SUNSHINE_MOONS:-}              # its moons, comma separated: sunshine-flavor moons SUN
 ENCRYPT=${SUNSHINE_ENCRYPT:-no}        # yes: LUKS-encrypt the system (passphrase asked at every boot)
 LUKSPASS=
 # disk swap, a file inside the root filesystem: swap | hibernate | none. An upgrade (prepared target) adds none unless asked.
 if [ "$PREPARED" = 1 ]; then SWAP=${SUNSHINE_SWAP:-none}; else SWAP=${SUNSHINE_SWAP:-swap}; fi
+# Screen auto-rotation is opt-in: on for a Lenovo Yoga (the convertible line), off anywhere else unless asked for
+if /usr/local/bin/sunshine-autorotate is-yoga 2>/dev/null; then AUTOROTATE=${SUNSHINE_AUTOROTATE:-yes}; else AUTOROTATE=${SUNSHINE_AUTOROTATE:-no}; fi
 SWAP_SIZE=${SUNSHINE_SWAP_SIZE:-ram}   # ram | 2xram
 SWAP_GIB=0
 SWAPCTL=/usr/local/bin/sunshine-swap
@@ -172,10 +177,19 @@ if [ "$AUTO" != 1 ]; then
     KEYMAP=$(dialog --stdout --title "$TITLE" --no-tags --menu "All keyboard layouts:" 22 60 14 $(awk '{print $1, $1}' <<<"$allmaps")) || { cleanup; exit 130; }
   fi
   if command -v sunshine-flavor >/dev/null; then
-    FLAVOR=$(dialog --stdout --title "$TITLE" --default-item sol --menu "Choose your Sun (the flavor of the system):" 12 64 4 \
-      sol "Sol: the Sunshine system (default)" sirius "Sirius: Sol plus Nix, declared packages and services") || { cleanup; exit 130; }
+    items=()
+    while read -r id name rest; do items+=("$id" "$name: $rest"); done < <(sunshine-flavor list)
+    FLAVOR=$(dialog --stdout --title "$TITLE" --default-item "$FLAVOR" --menu "Choose your Sun (the flavor of the system):" 18 100 8 "${items[@]}") || { cleanup; exit 130; }
+    items=()
+    while read -r id name rest; do items+=("$id" "$name: $rest" off); done < <(sunshine-flavor moons "$FLAVOR")
+    if [ ${#items[@]} -gt 0 ]; then
+      MOONS=$(dialog --stdout --title "$TITLE" --separate-output --checklist "Moons of this Sun (any combination, none is fine):" 18 100 8 "${items[@]}") || { cleanup; exit 130; }
+      MOONS=$(paste -sd, - <<<"$MOONS")
+    fi
   fi
   FS=$(dialog --stdout --title "$TITLE" --menu "Filesystem:" 10 60 2 btrfs "btrfs (restore points, recommended)" ext4 "ext4 (simple, no restore points)") || { cleanup; exit 130; }
+  if [ "$AUTOROTATE" = yes ]; then _def=; else _def=--defaultno; fi
+  if dialog --title "$TITLE" $_def --yesno "Rotate the screen with the device?\n\nFor convertibles and tablets (screen, touch and pen turn together).\n$([ "$AUTOROTATE" = yes ] && echo 'This looks like a Lenovo Yoga: recommended.' || echo 'Not needed on an ordinary laptop or desktop.')" 11 62; then AUTOROTATE=yes; else AUTOROTATE=no; fi
   if dialog --title "$TITLE" --defaultno --yesno "Encrypt the whole system?\n\nA passphrase will be asked every time the computer starts.\nIf it is forgotten, the data cannot be recovered." 11 62; then
     ENCRYPT=yes
     while :; do
@@ -369,10 +383,12 @@ EOF
 cat > "$MNT/etc/mkinitcpio.d/linux.preset" <<'EOF'
 ALL_config="/etc/mkinitcpio.conf"
 ALL_kver="/boot/vmlinuz-linux"
-PRESETS=('default')
+PRESETS=('default' 'fallback')
 default_image="/boot/initramfs-linux.img"
+fallback_image="/boot/initramfs-linux-fallback.img"
+fallback_options='-S autodetect'
 EOF
-{ echo 'HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont block encrypt filesystems fsck)'
+{ echo 'HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont block'"$([ "$ENCRYPT" = yes ] && echo ' encrypt')"' filesystems fsck)'
   [ "$ENCRYPT" = yes ] && echo 'FILES=(/crypto_keyfile.bin)'; } > "$MNT/etc/mkinitcpio.conf.d/sunshine.conf"
 
 sun_run "Preparing restore points" /usr/bin/sunshine-snapshots-setup "$MNT" || true   # btrfs only: snapper, snapshot boot entries (after the initramfs config exists)
@@ -398,7 +414,13 @@ systemctl mask systemd-networkd-wait-online.service >/dev/null 2>&1
 case "$(systemd-detect-virt 2>/dev/null)" in
   oracle) systemctl enable vboxservice.service >/dev/null 2>&1 ;;
   vmware) systemctl enable vmtoolsd.service vmware-vmblock-fuse.service >/dev/null 2>&1 ;;
-  kvm|qemu) systemctl enable qemu-guest-agent.service spice-vdagentd.service >/dev/null 2>&1 ;;
+  kvm|qemu)
+    systemctl enable qemu-guest-agent.service >/dev/null 2>&1
+    # spice-vdagent is optional; the base image may not include its unit.
+    if [ -e /usr/lib/systemd/system/spice-vdagentd.service ]; then
+      systemctl enable spice-vdagentd.service >/dev/null 2>&1
+    fi
+    ;;
 esac
 # take over the shipped sunshine-base package, so tool updates arrive with normal updates
 /usr/local/bin/sunshine-register-base || true
@@ -408,8 +430,8 @@ esac
 /usr/local/bin/sunshine-identity apply --quiet
 sed -i 's/^#\?GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Sunshine OS"/' /etc/default/grub
 sed -i '/^#\?GRUB_THEME=/d;/^#\?GRUB_GFXMODE=/d;/^#\?GRUB_TERMINAL_OUTPUT=/d' /etc/default/grub
-printf '%s\n' 'GRUB_DISABLE_OS_PROBER=false' 'GRUB_THEME="/usr/share/grub/themes/sunshine/theme.txt"' 'GRUB_GFXMODE=auto' 'GRUB_TERMINAL_OUTPUT=gfxterm' 'GRUB_GFXPAYLOAD_LINUX=keep' 'GRUB_DISABLE_BOOTNEXT=true' >> /etc/default/grub
-sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="loglevel=6 vt.default_red=11,243,166,249,137,245,148,205,88,243,181,249,137,245,148,239 vt.default_grn=16,139,227,226,180,194,226,184,91,139,240,226,180,194,226,229 vt.default_blu=32,168,161,175,250,231,213,240,112,168,174,175,250,231,213,255"/' /etc/default/grub
+printf '%s\n' 'GRUB_DISABLE_OS_PROBER=false' 'GRUB_THEME="/usr/share/grub/themes/sunshine/theme.txt"' 'GRUB_GFXMODE=1280x720,1280x800,1024x768,800x600,auto' 'GRUB_TERMINAL_OUTPUT=gfxterm' 'GRUB_GFXPAYLOAD_LINUX=keep' 'GRUB_DISABLE_BOOTNEXT=true' >> /etc/default/grub
+sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="loglevel=6 panic=30 vt.default_red=11,243,166,249,137,245,148,205,88,243,181,249,137,245,148,239 vt.default_grn=16,139,227,226,180,194,226,184,91,139,240,226,180,194,226,229 vt.default_blu=32,168,161,175,250,231,213,240,112,168,174,175,250,231,213,255"/' /etc/default/grub
 EOS
 ( umask 077; printf '%s:%s\n' "$USERNAME" "$PASS" > "$MNT/root/.sunshine-cred" ) || die "Cannot store installation credentials"
 cat >> "$MNT/root/.sunshine-chroot.sh" <<'EOS'
@@ -432,13 +454,18 @@ else
   echo "grub-install --target=i386-pc --recheck $DISK" >> "$MNT/root/.sunshine-chroot.sh"
 fi
 echo 'grub-mkconfig -o /boot/grub/grub.cfg' >> "$MNT/root/.sunshine-chroot.sh"
+echo '[ -x /usr/bin/sunshine-bootguard ] && /usr/bin/sunshine-bootguard enable || true' >> "$MNT/root/.sunshine-chroot.sh"
 SUN_SUCCESS_MSG="Installation configured"
 sun_run "Configuring the installed system" chroot "$MNT" /bin/bash /root/.sunshine-chroot.sh || die "Configuration in chroot failed (see $LOG)"
+if [ "$AUTOROTATE" = yes ]; then   # the daemon runs only where this file exists
+  install -d -m755 "$MNT/home/$USERNAME/.config/autorotate" && : > "$MNT/home/$USERNAME/.config/autorotate/enabled"
+  chroot "$MNT" chown -R "$USERNAME:$USERNAME" "/home/$USERNAME/.config" 2>/dev/null || true
+fi
 SUN_SUCCESS_MSG=
 rm -f "$MNT/root/.sunshine-chroot.sh"
 # with the internet, the preinstalled packages come straight from their own sources (offline: at the first update)
 sun_run "Getting packages from their sources" /usr/local/bin/sunshine-sources-install "$MNT" || true
-/usr/local/bin/sunshine-flavor-install "$MNT" "$FLAVOR" || true
+/usr/local/bin/sunshine-flavor-install "$MNT" "$FLAVOR" "$MOONS" || true
 
 # sanity checks before declaring success
 [ -f "$MNT/boot/grub/grub.cfg" ] && grep -q "$(blkid -s UUID -o value "$ROOT")" "$MNT/boot/grub/grub.cfg" || die "grub.cfg does not reference the root filesystem."
@@ -451,6 +478,8 @@ if [ -n "${SUNSHINE_POST_HOOK:-}" ]; then
 fi
 
 info "Done."
+# keep this log on the installed system (root only); a failure here must not fail a finished installation
+install -D -m600 "$LOG" "$MNT/var/log/sunshine/install.log" || true
 cleanup
 trap - EXIT
 [ "$AUTO" = 1 ] || dialog --title "$TITLE" --msgbox "Sunshine OS is installed.\n\nRemove the installation medium and reboot." 9 56
