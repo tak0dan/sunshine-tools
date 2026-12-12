@@ -18,7 +18,7 @@
   },
   "usr/local/bin/sunshine-bootguard": {
    "mode": "755",
-   "sha256": "a923bcd6ee4a0386a830f2b90214d1004630467d3c17ed44a1c915f4ccbf9f1f"
+   "sha256": "becf3ac0e686e27a8f4ebcb4a7817e70d2e4b5e5179a3c6c19a12aaa4d1a7c43"
   },
   "usr/local/bin/sunshine-cleanup": {
    "mode": "755",
@@ -66,7 +66,7 @@
   },
   "usr/local/bin/sunshine-flavor-install": {
    "mode": "755",
-   "sha256": "f5e4e93d92a5454818f108de0c075e574605ab5b34c0f1428f5afb32a822f808"
+   "sha256": "244e7f86f8ef76e3b9c7f1b53f58359b54cb6722b53c5a3be7a39e2bfab555b1"
   },
   "usr/local/bin/sunshine-game-run": {
    "mode": "755",
@@ -86,7 +86,7 @@
   },
   "usr/local/bin/sunshine-identity": {
    "mode": "755",
-   "sha256": "0e3bbf9f9504b5cb423165477d90f23bdc6b066438827d053f6b59e81d24d534"
+   "sha256": "1a9a6d9f8b1710e4139941987316a9211f36622444b8a3c42e93281a7eebe5f7"
   },
   "usr/local/bin/sunshine-info": {
    "mode": "755",
@@ -94,7 +94,7 @@
   },
   "usr/local/bin/sunshine-install": {
    "mode": "755",
-   "sha256": "87ce5108e28b6e7efd2e257db5d93742ded0aa5855598b7a76a96d8adbb75d55"
+   "sha256": "12ef22e0466372d4d61c7c32c9558bc3e5f65157585aacf1656d4d2265ab07b5"
   },
   "usr/local/bin/sunshine-installer": {
    "mode": "755",
@@ -138,7 +138,7 @@
   },
   "usr/local/bin/sunshine-plasma-setup": {
    "mode": "755",
-   "sha256": "2c8696d372e49f29856fa082c1ce35d1d9003992f53f36902462cc6aca7715e0"
+   "sha256": "8dd241b8e77e218f63bfaf3fe69165df7edc65eda93d2fd80a4a550873e2153e"
   },
   "usr/local/bin/sunshine-pods": {
    "mode": "755",
@@ -266,15 +266,15 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "54b456ee6e7e398085425afa1e383b00a7df0c99a6114917ce5ff2e73e794515"
+   "sha256": "41f2dd59ab881b9c4c8769bd0cdf04e29398b8886904e54d8ffae7958acdf202"
   },
   "usr/local/bin/sunshine-visuals": {
    "mode": "755",
-   "sha256": "edcc4750a348864ffdf9444c29715ecd130ef4f1ece15ce2cc7147bc568313d7"
+   "sha256": "84497138984db743fb8fe7ef70b5aef7f292ea30bd4561ad1084e7ce5490a5d4"
   },
   "usr/local/bin/sunshine-visuals-gui": {
    "mode": "755",
-   "sha256": "7ff2f0cc2b3beabe29ca4202fddd02e8708a63a593ff3b39eb5067687175f7b2"
+   "sha256": "d7b7daf612084addeda4f34936435d34aae897c105d4e5f7cb13f1345c8d40f1"
   },
   "usr/local/bin/sunshine-webapp": {
    "mode": "755",
@@ -334,7 +334,7 @@
   },
   "usr/share/libalpm/hooks/60-sunshine-bootguard.hook": {
    "mode": "644",
-   "sha256": "a6ec409e9fb961cb80e95c29d0303de394c307d95b213a6b53158c34303e0b82"
+   "sha256": "5264016e4534fd3b846d3651d8131f48394a0c9ac60ea68d7071515b346f7601"
   },
   "usr/share/libalpm/hooks/90-sunshine-identity.hook": {
    "mode": "644",
@@ -410,7 +410,7 @@
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "c33ad17bad3fd0df17f06eb3f7f1351ccbbc9fded66d2293205aade27f933a70"
+   "sha256": "15a79b88cdfe14faa56b521863c2bce4bdb00d166371ba261eab4ac1c15b1e0e"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -509,5 +509,5 @@
    "sha256": "a5d220e2f5ee04d5e1e063373619edc640a1930e2316bc0ca764bef1c5f4c66f"
   }
  },
- "version": "2026.12.11.496"
+ "version": "2026.12.12.515"
 }
