@@ -20,6 +20,10 @@
    "mode": "755",
    "sha256": "becf3ac0e686e27a8f4ebcb4a7817e70d2e4b5e5179a3c6c19a12aaa4d1a7c43"
   },
+  "usr/local/bin/sunshine-calamares-bootguard": {
+   "mode": "755",
+   "sha256": "aeb835c72d174af92dbf56e64275bd7674180c2711f1a2385f1a63fb3354d7c4"
+  },
   "usr/local/bin/sunshine-cleanup": {
    "mode": "755",
    "sha256": "66f44c0d88b178bc37dff2a83164502d67f9842caed1dc8168e468d3492f7c4e"
@@ -48,6 +52,14 @@
    "mode": "755",
    "sha256": "b065e956731b4b274b6d267992f5afd3069941afe16d652cecb4fc37514cbd7b"
   },
+  "usr/local/bin/sunshine-eirwen-install": {
+   "mode": "755",
+   "sha256": "391ac9b9a76fdca2953dde24100a7547ce1f54216d409321929cf7fdd046483d"
+  },
+  "usr/local/bin/sunshine-eirwen-preflight": {
+   "mode": "755",
+   "sha256": "9918a3d73377443f21dce048b11854fa440a8094eba45c877ef37f9b07184eec"
+  },
   "usr/local/bin/sunshine-end4": {
    "mode": "755",
    "sha256": "a728020b16e60b36d015ba2df1ab5fa08c45e2b7ba19c66c894dcd1506f2eaa0"
@@ -66,7 +78,7 @@
   },
   "usr/local/bin/sunshine-flavor-install": {
    "mode": "755",
-   "sha256": "244e7f86f8ef76e3b9c7f1b53f58359b54cb6722b53c5a3be7a39e2bfab555b1"
+   "sha256": "d75c120c9676f96607637db758d775f57897b4a8f0374350d4772429227bc8e0"
   },
   "usr/local/bin/sunshine-game-run": {
    "mode": "755",
@@ -94,7 +106,7 @@
   },
   "usr/local/bin/sunshine-install": {
    "mode": "755",
-   "sha256": "12ef22e0466372d4d61c7c32c9558bc3e5f65157585aacf1656d4d2265ab07b5"
+   "sha256": "68afcb49c22ba2980a0633ef4f71e337ec595cc41abeb5ef85127e9ba6377098"
   },
   "usr/local/bin/sunshine-installer": {
    "mode": "755",
@@ -270,7 +282,7 @@
   },
   "usr/local/bin/sunshine-visuals": {
    "mode": "755",
-   "sha256": "84497138984db743fb8fe7ef70b5aef7f292ea30bd4561ad1084e7ce5490a5d4"
+   "sha256": "0ddfe6a7f8d649d59e19dae6a481cacf33e6275ce3fddfc4dc5ed360a274c879"
   },
   "usr/local/bin/sunshine-visuals-gui": {
    "mode": "755",
@@ -509,5 +521,5 @@
    "sha256": "a5d220e2f5ee04d5e1e063373619edc640a1930e2316bc0ca764bef1c5f4c66f"
   }
  },
- "version": "2026.12.12.515"
+ "version": "2026.12.13.521"
 }
