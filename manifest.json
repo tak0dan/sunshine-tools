@@ -54,7 +54,7 @@
   },
   "usr/local/bin/sunshine-eirwen-install": {
    "mode": "755",
-   "sha256": "bd647df66148100155d62b58d1345c3664f5a2b6d916eac38523d6f765543705"
+   "sha256": "29e06037b9f51ca5cbe7dd152abf74e77aa2043b151987c01298e96b54b524f8"
   },
   "usr/local/bin/sunshine-eirwen-preflight": {
    "mode": "755",
@@ -521,5 +521,5 @@
    "sha256": "a5d220e2f5ee04d5e1e063373619edc640a1930e2316bc0ca764bef1c5f4c66f"
   }
  },
- "version": "2026.12.13.530"
+ "version": "2026.12.13.531"
 }
