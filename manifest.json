@@ -54,11 +54,11 @@
   },
   "usr/local/bin/sunshine-eirwen-install": {
    "mode": "755",
-   "sha256": "391ac9b9a76fdca2953dde24100a7547ce1f54216d409321929cf7fdd046483d"
+   "sha256": "c3ee3b3e882b30709593999c5da2b095e8651507bdcd83c977b8607af64417de"
   },
   "usr/local/bin/sunshine-eirwen-preflight": {
    "mode": "755",
-   "sha256": "9918a3d73377443f21dce048b11854fa440a8094eba45c877ef37f9b07184eec"
+   "sha256": "3e7c90e67268ae7828e860b6fdac08a089961738f1707d8ec5351d063a0f0e04"
   },
   "usr/local/bin/sunshine-end4": {
    "mode": "755",
@@ -521,5 +521,5 @@
    "sha256": "a5d220e2f5ee04d5e1e063373619edc640a1930e2316bc0ca764bef1c5f4c66f"
   }
  },
- "version": "2026.12.13.525"
+ "version": "2026.12.13.526"
 }
