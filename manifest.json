@@ -22,7 +22,7 @@
   },
   "usr/local/bin/sunshine-calamares-bootguard": {
    "mode": "755",
-   "sha256": "aeb835c72d174af92dbf56e64275bd7674180c2711f1a2385f1a63fb3354d7c4"
+   "sha256": "83ff8e862a976cb7cd2801e4ddc3375b10e22bafa0f870a5f86afe8b2d775883"
   },
   "usr/local/bin/sunshine-cleanup": {
    "mode": "755",
@@ -54,7 +54,7 @@
   },
   "usr/local/bin/sunshine-eirwen-install": {
    "mode": "755",
-   "sha256": "c3ee3b3e882b30709593999c5da2b095e8651507bdcd83c977b8607af64417de"
+   "sha256": "bd647df66148100155d62b58d1345c3664f5a2b6d916eac38523d6f765543705"
   },
   "usr/local/bin/sunshine-eirwen-preflight": {
    "mode": "755",
@@ -521,5 +521,5 @@
    "sha256": "a5d220e2f5ee04d5e1e063373619edc640a1930e2316bc0ca764bef1c5f4c66f"
   }
  },
- "version": "2026.12.13.526"
+ "version": "2026.12.13.530"
 }
