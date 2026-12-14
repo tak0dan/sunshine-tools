@@ -54,7 +54,7 @@
   },
   "usr/local/bin/sunshine-eirwen-install": {
    "mode": "755",
-   "sha256": "8de4146c80b60461d349b8f28e184d721f00dd2fcef73a4ecf70c446114fa7f1"
+   "sha256": "3fe223372c4ef5edbe9992fadcfcf2c2e4f406851549f9ae77ab7e45dfb1cdf6"
   },
   "usr/local/bin/sunshine-eirwen-preflight": {
    "mode": "755",
@@ -78,7 +78,7 @@
   },
   "usr/local/bin/sunshine-flavor-install": {
    "mode": "755",
-   "sha256": "d75c120c9676f96607637db758d775f57897b4a8f0374350d4772429227bc8e0"
+   "sha256": "2d843cbad5fe20ed78804f0df780ae069b746f0b059fbf21da7a987edf4f7e99"
   },
   "usr/local/bin/sunshine-game-run": {
    "mode": "755",
@@ -131,6 +131,10 @@
   "usr/local/bin/sunshine-migrate": {
    "mode": "755",
    "sha256": "38f7737f14c34a71f8c5b16529f1ba6c56c6dfa77882e88f00de03dd01f3efe3"
+  },
+  "usr/local/bin/sunshine-nix-preflight": {
+   "mode": "755",
+   "sha256": "bec09a387c69b4ed4f3da3645f61dffecd68cdb84cbe0b0ef949b451bb62611e"
   },
   "usr/local/bin/sunshine-nixos-grub": {
    "mode": "755",
@@ -525,5 +529,5 @@
    "sha256": "a5d220e2f5ee04d5e1e063373619edc640a1930e2316bc0ca764bef1c5f4c66f"
   }
  },
- "version": "2026.12.14.541"
+ "version": "2026.12.14.543"
 }
