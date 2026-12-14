@@ -302,7 +302,7 @@
   },
   "usr/local/lib/sunshine/eirwen-nix-channel.sh": {
    "mode": "644",
-   "sha256": "d0dbc152cc5190f0e6985d868889bc03ac5c4bf4f115b51914aca3c880cbb64a"
+   "sha256": "18a691a8536521a1654a03117fbce9d3cd0278ec2cf8a00fb9660434de70e39f"
   },
   "usr/local/lib/sunshine/i18n.py": {
    "mode": "644",
@@ -525,5 +525,5 @@
    "sha256": "a5d220e2f5ee04d5e1e063373619edc640a1930e2316bc0ca764bef1c5f4c66f"
   }
  },
- "version": "2026.12.14.533"
+ "version": "2026.12.14.535"
 }
