@@ -294,7 +294,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "891a2c5efd3445f9c5d952cf53b72e8cd6f0c6fbc56cfb3e2178d98bd7a217d6"
+   "sha256": "e4d101d6c2d66a227831c2670f55d560c950df0f774c6123c59a1433f7d17c23"
   },
   "usr/local/bin/sunshine-visuals": {
    "mode": "755",
@@ -539,7 +539,11 @@
   "usr/share/sunshine/migrations/0018-standard-launcher.sh": {
    "mode": "755",
    "sha256": "a5d220e2f5ee04d5e1e063373619edc640a1930e2316bc0ca764bef1c5f4c66f"
+  },
+  "usr/share/sunshine/migrations/0019-release-base-files.sh": {
+   "mode": "755",
+   "sha256": "e9dd91a6d8f80663d2907d7557d9c7b8fb231772c7a4d016f37c3a94bc452bcb"
   }
  },
- "version": "2026.12.15.604"
+ "version": "2026.12.15.607"
 }
