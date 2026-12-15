@@ -4,6 +4,10 @@
    "mode": "755",
    "sha256": "66375bc6f8e5f1db18a2b7808e2c8369a2d285e2281fbcba6d1b441337183cc4"
   },
+  "usr/local/bin/sunshine-apps-preflight": {
+   "mode": "755",
+   "sha256": "eb521e49af7924cc3950133f2df96501a52fd2ed3f8fcc16e2b00c8f8ddde76f"
+  },
   "usr/local/bin/sunshine-autorotate": {
    "mode": "755",
    "sha256": "4c7aa0d45b00e0f3d14c3e80f85c1dc142988b5df61fb196c1e973d8c11c1869"
@@ -54,11 +58,11 @@
   },
   "usr/local/bin/sunshine-eirwen-install": {
    "mode": "755",
-   "sha256": "5830acfa9658de3ef50a9297b7a99b244dc5848d30c75f4515e510c6a90e9632"
+   "sha256": "2b46379cdf490bd88caf5c02586846069812f323deac4af4b0ec7abe133de4fc"
   },
   "usr/local/bin/sunshine-eirwen-preflight": {
    "mode": "755",
-   "sha256": "6c4fd351bad74dc464e633e4b47ce66f5982208674955c9ad1a33012dc6b8256"
+   "sha256": "e17fe0a766a824747f08b853d9fded7d82d3e39e253cc85c5d0923928d11e415"
   },
   "usr/local/bin/sunshine-end4": {
    "mode": "755",
@@ -70,7 +74,7 @@
   },
   "usr/local/bin/sunshine-fetch-eirwen-assets": {
    "mode": "755",
-   "sha256": "9cd5771f070269d82a7a4efa059a070738ccedde59193c90de323037fe320c87"
+   "sha256": "2011d8f69e0521717a8308461eee7ac2d7e8bb2e44f161c7b37250e7ccab135e"
   },
   "usr/local/bin/sunshine-fix": {
    "mode": "755",
@@ -82,7 +86,7 @@
   },
   "usr/local/bin/sunshine-flavor-install": {
    "mode": "755",
-   "sha256": "e5f4be9917c88909bc20944a0c24cf09206db560634e0151c9aa06b97c5057fe"
+   "sha256": "8bb5c3ea720f00ec713d45b7baa1b2eac808bd0aaa8bc97968e45432523d2972"
   },
   "usr/local/bin/sunshine-game-run": {
    "mode": "755",
@@ -110,7 +114,7 @@
   },
   "usr/local/bin/sunshine-install": {
    "mode": "755",
-   "sha256": "d6f4c255424da44e9dcb24ad5938dcd668d2450581229ee755f69f29a95ad630"
+   "sha256": "72bb36bb19afa135faa5061b4ed0b132d907ffca2b6456f1f428d2e665b31d8f"
   },
   "usr/local/bin/sunshine-installer": {
    "mode": "755",
@@ -318,7 +322,7 @@
   },
   "usr/local/lib/sunshine/ui.sh": {
    "mode": "644",
-   "sha256": "22168f0ac63e03457d09b5dee5769bac38540c1c7ebfe83c32b294299607e470"
+   "sha256": "cb3d5309f5b5c6d921fa0845f32a4934107abeafc4c9953ae689a39fdb14e16a"
   },
   "usr/share/applications/sunshine-install.desktop": {
    "mode": "644",
@@ -533,5 +537,5 @@
    "sha256": "a5d220e2f5ee04d5e1e063373619edc640a1930e2316bc0ca764bef1c5f4c66f"
   }
  },
- "version": "2026.12.15.577"
+ "version": "2026.12.15.590"
 }
