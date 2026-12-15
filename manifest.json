@@ -442,7 +442,7 @@
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "15a79b88cdfe14faa56b521863c2bce4bdb00d166371ba261eab4ac1c15b1e0e"
+   "sha256": "703f4966a71921c15aaf0cacf97fc5d8f1098ca8399823b32ce1b0dc6cb83316"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -543,7 +543,11 @@
   "usr/share/sunshine/migrations/0019-release-base-files.sh": {
    "mode": "755",
    "sha256": "e9dd91a6d8f80663d2907d7557d9c7b8fb231772c7a4d016f37c3a94bc452bcb"
+  },
+  "usr/share/sunshine/migrations/0020-tolerate-kept-wrappers.sh": {
+   "mode": "755",
+   "sha256": "427cfe808caec392e29615f98e5bb6a3da8e6e0c95c8de02efcb3a667a884cd1"
   }
  },
- "version": "2026.12.15.607"
+ "version": "2026.12.15.610"
 }
