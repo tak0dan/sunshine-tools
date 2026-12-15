@@ -50,7 +50,7 @@
   },
   "usr/local/bin/sunshine-doctor": {
    "mode": "755",
-   "sha256": "9fd6d5b1bae42d08561ca972c544113c482d79b41a15b7b139026f46ea1ef2d9"
+   "sha256": "314cccc0a321176add0f52ca7dea999ecc501a6796e51e335052646ed6de051c"
   },
   "usr/local/bin/sunshine-drivers": {
    "mode": "755",
@@ -148,6 +148,10 @@
    "mode": "755",
    "sha256": "8423158c314c805d1a3a277bad76e49d532960b3c122f666ec918b5c1a672f11"
   },
+  "usr/local/bin/sunshine-nvidia-initramfs": {
+   "mode": "755",
+   "sha256": "dd6a05c6f05d7dd6b2872798b7b2da66b73a748dbb15c65891b1d902518e51fe"
+  },
   "usr/local/bin/sunshine-pacnew": {
    "mode": "755",
    "sha256": "f87b3c169b11be5fcbcc472ca217fd6302936da1eb47a6f8eae3f4ab7f70f2f9"
@@ -179,6 +183,10 @@
   "usr/local/bin/sunshine-readonly": {
    "mode": "755",
    "sha256": "cf84208dc3c2b9e48eb68120423b20af5129fb0123f682811d01b401adddde7e"
+  },
+  "usr/local/bin/sunshine-reboot-recommended": {
+   "mode": "755",
+   "sha256": "03ec2b57a72157d772a7b96a6d304e3a7a2169a5119caed16be95292f87413d6"
   },
   "usr/local/bin/sunshine-register-base": {
    "mode": "755",
@@ -294,7 +302,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "e4d101d6c2d66a227831c2670f55d560c950df0f774c6123c59a1433f7d17c23"
+   "sha256": "65f17977389d38be48299589092674510908a285925ba918c5ef5ef76642f1a1"
   },
   "usr/local/bin/sunshine-visuals": {
    "mode": "755",
@@ -380,6 +388,14 @@
    "mode": "644",
    "sha256": "1886c1ad085ee9cbe4c7b0d0ce069aa358348971e0c7c6a97982cfbad9963bf0"
   },
+  "usr/share/libalpm/hooks/92-sunshine-reboot-recommended.hook": {
+   "mode": "644",
+   "sha256": "d04e14eef0f15b4756eea658c052af895ade16905c536f3591e781013a7ec55b"
+  },
+  "usr/share/libalpm/hooks/93-sunshine-nvidia-initramfs.hook": {
+   "mode": "644",
+   "sha256": "072ea60235eb79ac50e39e50235eee753646444e1ad540038a538ade77f44333"
+  },
   "usr/share/libalpm/hooks/94-sunshine-migrate.hook": {
    "mode": "644",
    "sha256": "3c87407cf9d681f7e7a906aa1ee3f049265e3cdc6e94bffcb740de2a030da21c"
@@ -442,7 +458,7 @@
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "703f4966a71921c15aaf0cacf97fc5d8f1098ca8399823b32ce1b0dc6cb83316"
+   "sha256": "b7bff39217d73aed31a064811e2d9754dd3eb9dcb42f0b4cc464a18861d5e27d"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -549,5 +565,5 @@
    "sha256": "427cfe808caec392e29615f98e5bb6a3da8e6e0c95c8de02efcb3a667a884cd1"
   }
  },
- "version": "2026.12.15.610"
+ "version": "2026.12.16.617"
 }
