@@ -24,8 +24,7 @@ echo "Installing Eirwen NixOS. This downloads the NixOS system and requires a wo
 source /usr/local/lib/sunshine/eirwen-nix-channel.sh
 eirwen_prepare_nix_channel
 systemctl restart nix-daemon.service
-install -d -m700 /var/lib/sunshine
-install_root=$(mktemp -d /var/lib/sunshine/eirwen-target.XXXXXX)
+install_root=$(mktemp -d /run/sunshine-eirwen-target.XXXXXX)
 cleanup() {
   if mountpoint -q "$install_root"; then
     umount -R "$install_root" || true
@@ -38,8 +37,11 @@ nixos_tools=$(nix-build '<nixpkgs>' -A nixos-install-tools --no-out-link)
   { echo "Eirwen: nixos-install was not found in the resolved NixOS tools package" >&2; exit 1; }
 mount --rbind "$target" "$install_root"
 mount --make-rslave "$install_root"
-"$nixos_tools/bin/nixos-install" --root "$install_root" --no-root-passwd
+# The live installer and target desktop share memory. Keep Nix's build queue bounded so
+# a large package compiling from source cannot OOM-kill Calamares and the live session.
+NIX_CONFIG=$'max-jobs = 1\ncores = 1' \
+  "$nixos_tools/bin/nixos-install" --root "$install_root" --no-root-passwd
 
-test -e "$install_root/nix/var/nix/profiles/system/sw/bin/systemd" ||
-  { echo "Eirwen: NixOS system closure was not installed" >&2; exit 1; }
+chroot "$install_root" /nix/var/nix/profiles/system/init --version >/dev/null 2>&1 ||
+  { echo "Eirwen: NixOS system closure was not installed or is incomplete" >&2; exit 1; }
 echo "Eirwen NixOS installation complete for $username"
