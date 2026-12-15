@@ -142,7 +142,7 @@
   },
   "usr/local/bin/sunshine-nix-preflight": {
    "mode": "755",
-   "sha256": "ffc6a3cfd597b7d0ad9dade83b2ede87b1f077f0be02bc7f4174eafb55534a70"
+   "sha256": "9d13a350f2df617a99d0e236293ba31020b3514d1195a0c1fc81908f08e84584"
   },
   "usr/local/bin/sunshine-nixos-grub": {
    "mode": "755",
@@ -454,7 +454,7 @@
   },
   "usr/share/sunshine/catalogue.toml": {
    "mode": "644",
-   "sha256": "2daec9bacd04b38eefc404d68a282ca5ef28eb5e3586cfa6e4033ba8b741abe5"
+   "sha256": "80950123f5c35e487e0fcff514a811520ff88d38cd45c5de62f17bad09cf55b1"
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
@@ -565,5 +565,5 @@
    "sha256": "427cfe808caec392e29615f98e5bb6a3da8e6e0c95c8de02efcb3a667a884cd1"
   }
  },
- "version": "2026.12.16.617"
+ "version": "2026.12.16.620"
 }
