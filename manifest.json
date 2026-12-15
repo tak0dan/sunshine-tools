@@ -74,7 +74,7 @@
   },
   "usr/local/bin/sunshine-fetch-eirwen-assets": {
    "mode": "755",
-   "sha256": "2011d8f69e0521717a8308461eee7ac2d7e8bb2e44f161c7b37250e7ccab135e"
+   "sha256": "64a5afdeb8c5ba0393d632d15e94671aa566caa2c2bf144fe0fc7704a3de90d4"
   },
   "usr/local/bin/sunshine-fix": {
    "mode": "755",
@@ -541,5 +541,5 @@
    "sha256": "a5d220e2f5ee04d5e1e063373619edc640a1930e2316bc0ca764bef1c5f4c66f"
   }
  },
- "version": "2026.12.15.600"
+ "version": "2026.12.15.604"
 }
