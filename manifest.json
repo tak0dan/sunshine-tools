@@ -62,7 +62,7 @@
   },
   "usr/local/bin/sunshine-eirwen-preflight": {
    "mode": "755",
-   "sha256": "e17fe0a766a824747f08b853d9fded7d82d3e39e253cc85c5d0923928d11e415"
+   "sha256": "93963d90012b4185827c2f1be0bafa3545dd50fe5e8d777fbe69d78bfd47a740"
   },
   "usr/local/bin/sunshine-end4": {
    "mode": "755",
@@ -74,7 +74,7 @@
   },
   "usr/local/bin/sunshine-fetch-eirwen-assets": {
    "mode": "755",
-   "sha256": "64a5afdeb8c5ba0393d632d15e94671aa566caa2c2bf144fe0fc7704a3de90d4"
+   "sha256": "0ea68c283bc5f4b74968c0bebd4f931174b874fd285fbf3c05fc5b5bf023230e"
   },
   "usr/local/bin/sunshine-fix": {
    "mode": "755",
@@ -114,7 +114,7 @@
   },
   "usr/local/bin/sunshine-install": {
    "mode": "755",
-   "sha256": "72bb36bb19afa135faa5061b4ed0b132d907ffca2b6456f1f428d2e665b31d8f"
+   "sha256": "4ea88218fc157a9ea00417cdb5a7ebe9e79669bb39afefa28a27db36dbcdb32e"
   },
   "usr/local/bin/sunshine-installer": {
    "mode": "755",
@@ -142,7 +142,7 @@
   },
   "usr/local/bin/sunshine-nix-preflight": {
    "mode": "755",
-   "sha256": "9d13a350f2df617a99d0e236293ba31020b3514d1195a0c1fc81908f08e84584"
+   "sha256": "ffc6a3cfd597b7d0ad9dade83b2ede87b1f077f0be02bc7f4174eafb55534a70"
   },
   "usr/local/bin/sunshine-nixos-grub": {
    "mode": "755",
@@ -190,7 +190,7 @@
   },
   "usr/local/bin/sunshine-register-base": {
    "mode": "755",
-   "sha256": "de7ed25158d200a1e7033f72d4b44cb0bf9d75cdac74e47bfc84bccc3a34dec7"
+   "sha256": "751c377021bfb56c61aeef3c8d82419ed80f223c030110e8efa49cb64797da88"
   },
   "usr/local/bin/sunshine-repair-mode": {
    "mode": "755",
@@ -565,5 +565,5 @@
    "sha256": "427cfe808caec392e29615f98e5bb6a3da8e6e0c95c8de02efcb3a667a884cd1"
   }
  },
- "version": "2026.12.16.622"
+ "version": "2026.12.16.627"
 }
