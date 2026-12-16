@@ -64,10 +64,6 @@
    "mode": "755",
    "sha256": "0497a88a0485b02565eabbec5f188c70b9f4a3e2682561b0dfdc0ad5f75fb72f"
   },
-  "usr/local/bin/sunshine-end4": {
-   "mode": "755",
-   "sha256": "a728020b16e60b36d015ba2df1ab5fa08c45e2b7ba19c66c894dcd1506f2eaa0"
-  },
   "usr/local/bin/sunshine-factory-reset": {
    "mode": "755",
    "sha256": "89c65da543281231c7777cc6212b98a5e4e7adfd68fdcef65987d3d1796a9e07"
@@ -302,7 +298,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "02e278107398e9ed8d3bd86e8c0dd30c3253d4a211818cc8ecfaffe63cfa2154"
+   "sha256": "3e5b76c794bd6a01359289599f68c2159025bb4be7077d588accbe012c7beca7"
   },
   "usr/local/bin/sunshine-visuals": {
    "mode": "755",
@@ -522,7 +518,7 @@
   },
   "usr/share/sunshine/migrations/0009-retired-splash.sh": {
    "mode": "755",
-   "sha256": "87561584643287a2a4dfb0144a065f3b5b24515ce63f1b9127c2696cfbacff8f"
+   "sha256": "44a5339a2b86e3c61f02c1ed828722f257468bde6dee2477c7b54dc8a5e02582"
   },
   "usr/share/sunshine/migrations/0010-pastel-boot-colours.sh": {
    "mode": "755",
@@ -568,10 +564,10 @@
    "mode": "755",
    "sha256": "427cfe808caec392e29615f98e5bb6a3da8e6e0c95c8de02efcb3a667a884cd1"
   },
-  "usr/share/sunshine/migrations/0021-end4-recipes-from-end4.sh": {
+  "usr/share/sunshine/migrations/0022-end4-not-managed.sh": {
    "mode": "755",
-   "sha256": "4b833cb1252f6e3c60fbf8fb05b57934fb8b7eaa37bf85c703b558dca32ae72d"
+   "sha256": "1d8675f32567bd65e9bd3d3092f49c4a485f251deb6208c030c9d6b7dace50f5"
   }
  },
- "version": "2026.12.16.668"
+ "version": "2026.12.16.674"
 }
