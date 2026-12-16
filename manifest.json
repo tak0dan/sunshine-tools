@@ -62,7 +62,7 @@
   },
   "usr/local/bin/sunshine-eirwen-preflight": {
    "mode": "755",
-   "sha256": "93963d90012b4185827c2f1be0bafa3545dd50fe5e8d777fbe69d78bfd47a740"
+   "sha256": "0497a88a0485b02565eabbec5f188c70b9f4a3e2682561b0dfdc0ad5f75fb72f"
   },
   "usr/local/bin/sunshine-end4": {
    "mode": "755",
@@ -74,7 +74,7 @@
   },
   "usr/local/bin/sunshine-fetch-eirwen-assets": {
    "mode": "755",
-   "sha256": "0ea68c283bc5f4b74968c0bebd4f931174b874fd285fbf3c05fc5b5bf023230e"
+   "sha256": "7ff00f0f6d97fc8c4f12900955149c0e8284c486a02d1dad103bac374e27a461"
   },
   "usr/local/bin/sunshine-fix": {
    "mode": "755",
@@ -86,7 +86,7 @@
   },
   "usr/local/bin/sunshine-flavor-install": {
    "mode": "755",
-   "sha256": "8bb5c3ea720f00ec713d45b7baa1b2eac808bd0aaa8bc97968e45432523d2972"
+   "sha256": "ef9c9c33878580552cb0b9a3867f9056d8af9e49028207c40bd9f4d5df23b790"
   },
   "usr/local/bin/sunshine-game-run": {
    "mode": "755",
@@ -569,5 +569,5 @@
    "sha256": "427cfe808caec392e29615f98e5bb6a3da8e6e0c95c8de02efcb3a667a884cd1"
   }
  },
- "version": "2026.12.16.634"
+ "version": "2026.12.16.646"
 }
