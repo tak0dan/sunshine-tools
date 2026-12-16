@@ -108,3 +108,8 @@ The earlier release `tools` stays as it is, for systems that still trust the ear
 ## Licence
 
 Code: GPL-3.0-or-later ([text](https://github.com/tak0dan/SunshineOS/blob/main/LICENSE)). Third-party material keeps its own notices.
+
+## Work reports
+
+Every action on these tools is reported in [WORK_REPORTS.md](https://github.com/tak0dan/SunshineOS/blob/main/docs/WORK_REPORTS.md), and new reports are written there.
+Each report is a header `[Device]-[git local name]-[email]-[user]-[date]-[task]-[commit message]:` followed by a detailed description, tests, results, dependencies, following steps (if any) and additional notes.

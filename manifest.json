@@ -106,7 +106,7 @@
   },
   "usr/local/bin/sunshine-identity": {
    "mode": "755",
-   "sha256": "1a9a6d9f8b1710e4139941987316a9211f36622444b8a3c42e93281a7eebe5f7"
+   "sha256": "b39fa1e4b5ad82087b29d76116aa7d26644f8be648c6587dbb2bca520adca249"
   },
   "usr/local/bin/sunshine-info": {
    "mode": "755",
@@ -302,7 +302,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "65f17977389d38be48299589092674510908a285925ba918c5ef5ef76642f1a1"
+   "sha256": "02e278107398e9ed8d3bd86e8c0dd30c3253d4a211818cc8ecfaffe63cfa2154"
   },
   "usr/local/bin/sunshine-visuals": {
    "mode": "755",
@@ -462,7 +462,7 @@
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "b7bff39217d73aed31a064811e2d9754dd3eb9dcb42f0b4cc464a18861d5e27d"
+   "sha256": "cd49a35d01cc91ea9d5a00a0f12be60e90e9357c99e3f07ef079d79bc2fdab86"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -567,7 +567,11 @@
   "usr/share/sunshine/migrations/0020-tolerate-kept-wrappers.sh": {
    "mode": "755",
    "sha256": "427cfe808caec392e29615f98e5bb6a3da8e6e0c95c8de02efcb3a667a884cd1"
+  },
+  "usr/share/sunshine/migrations/0021-end4-recipes-from-end4.sh": {
+   "mode": "755",
+   "sha256": "4b833cb1252f6e3c60fbf8fb05b57934fb8b7eaa37bf85c703b558dca32ae72d"
   }
  },
- "version": "2026.12.16.648"
+ "version": "2026.12.16.668"
 }
