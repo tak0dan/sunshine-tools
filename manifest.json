@@ -270,7 +270,7 @@
   },
   "usr/local/bin/sunshine-swap": {
    "mode": "755",
-   "sha256": "d2f23adba8a70957025bf511b726004da9838618fb4235da09dcb05ba064e2e8"
+   "sha256": "0038500f423a885e1bb0628b0d63c229c1ce6a004d8d6b46e3d67f82eb90b842"
   },
   "usr/local/bin/sunshine-term": {
    "mode": "755",
@@ -565,5 +565,5 @@
    "sha256": "427cfe808caec392e29615f98e5bb6a3da8e6e0c95c8de02efcb3a667a884cd1"
   }
  },
- "version": "2026.12.16.620"
+ "version": "2026.12.16.622"
 }
