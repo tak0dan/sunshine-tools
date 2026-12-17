@@ -54,7 +54,7 @@
   },
   "usr/local/bin/sunshine-doctor": {
    "mode": "755",
-   "sha256": "2ab5fc9378a465778fcf8983b1a02b8f414374cc0ce372ec2eb9f7f3dcdb6f2f"
+   "sha256": "36d0a29c199b7c36a6311867a5b5938060ec8a924dcdb097311685982bdac675"
   },
   "usr/local/bin/sunshine-drivers": {
    "mode": "755",
@@ -294,7 +294,7 @@
   },
   "usr/local/bin/sunshine-swap": {
    "mode": "755",
-   "sha256": "9149cb3669444ebe4ca30ffe41970aeb68a20855b8b2f269745ff977c45c1ba8"
+   "sha256": "2e4fcf5630e90627f28cdbb446e1a9ca8cb741d8d77a07ef6a7a2448d1757869"
   },
   "usr/local/bin/sunshine-term": {
    "mode": "755",
@@ -326,7 +326,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "cafd0cbf543cb176dffa9c5eb055d106319dfd2ad9382d8736da91224393c9a0"
+   "sha256": "399a50b09f77fb3e7fe6b5442d0a890e0feb1961451b756b272ad3bc91661a7b"
   },
   "usr/local/bin/sunshine-update-space": {
    "mode": "755",
@@ -346,7 +346,7 @@
   },
   "usr/local/bin/sunshine-welcome": {
    "mode": "755",
-   "sha256": "e3967f60cc90582294cbc0c3290b8e9762f5aa4fe3bce2a8003db86b1bcd4db5"
+   "sha256": "ade7f938dcb0d903c8e7b5d953e50d02a4ac949b1f5816061defbc959a03c1a2"
   },
   "usr/local/bin/sunshine-xfce-setup": {
    "mode": "755",
@@ -621,5 +621,5 @@
    "sha256": "d571ba02b35e97619cb8fd16681aa7757ac3b387c50f94caea8bcc2ff13aea31"
   }
  },
- "version": "2026.12.17.751"
+ "version": "2026.12.17.757"
 }
