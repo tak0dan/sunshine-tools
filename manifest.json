@@ -54,7 +54,7 @@
   },
   "usr/local/bin/sunshine-doctor": {
    "mode": "755",
-   "sha256": "36d0a29c199b7c36a6311867a5b5938060ec8a924dcdb097311685982bdac675"
+   "sha256": "dfb4ca4e71459781c410e3edb676eb577416d5ede9dc1742078f5db5e22b32db"
   },
   "usr/local/bin/sunshine-drivers": {
    "mode": "755",
@@ -114,7 +114,7 @@
   },
   "usr/local/bin/sunshine-hyprland-install": {
    "mode": "755",
-   "sha256": "f43908ef5c46ec4c835887cfa5c97ae560daa7ea2d0f9a2111b1e6ff2651ae0b"
+   "sha256": "d96a84a71467a3518576438caaec8d0dae7176618570fc46b3a448265df4e1e1"
   },
   "usr/local/bin/sunshine-identity": {
    "mode": "755",
@@ -126,11 +126,11 @@
   },
   "usr/local/bin/sunshine-install": {
    "mode": "755",
-   "sha256": "6a9ef291620e91a2e6bff9dfa87fedb348f4214eed3c597449084661cbd546f0"
+   "sha256": "fabb1f3878c34f4a5f264990341195eb1b57b0c405b77cd8c7c5776bf4a68de2"
   },
   "usr/local/bin/sunshine-install-tidy": {
    "mode": "755",
-   "sha256": "1d396d0f24e2be773fe5acb9682fc55220cf5ea654c6d9fa5746c4624aec1d6c"
+   "sha256": "338dca4962524113fc3db82e9ec7c4f9488b40d412f3e9abfe06584c443169b1"
   },
   "usr/local/bin/sunshine-installer": {
    "mode": "755",
@@ -294,7 +294,7 @@
   },
   "usr/local/bin/sunshine-swap": {
    "mode": "755",
-   "sha256": "2e4fcf5630e90627f28cdbb446e1a9ca8cb741d8d77a07ef6a7a2448d1757869"
+   "sha256": "60583f4d979acfd9bca1af257f97827fd2899be22775f7c090842e9a569fb2ea"
   },
   "usr/local/bin/sunshine-term": {
    "mode": "755",
@@ -326,7 +326,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "399a50b09f77fb3e7fe6b5442d0a890e0feb1961451b756b272ad3bc91661a7b"
+   "sha256": "31eadc0a210fd6fc5afb6e2d837d00a3abf4045b4b466b2b099e69fb24f4c310"
   },
   "usr/local/bin/sunshine-update-space": {
    "mode": "755",
@@ -346,7 +346,7 @@
   },
   "usr/local/bin/sunshine-welcome": {
    "mode": "755",
-   "sha256": "ade7f938dcb0d903c8e7b5d953e50d02a4ac949b1f5816061defbc959a03c1a2"
+   "sha256": "91636b47e22580d2060fe019c41bd4694356d718b075074746488925dfadf5a8"
   },
   "usr/local/bin/sunshine-xfce-setup": {
    "mode": "755",
@@ -621,5 +621,5 @@
    "sha256": "d571ba02b35e97619cb8fd16681aa7757ac3b387c50f94caea8bcc2ff13aea31"
   }
  },
- "version": "2026.12.17.757"
+ "version": "2026.12.17.766"
 }
