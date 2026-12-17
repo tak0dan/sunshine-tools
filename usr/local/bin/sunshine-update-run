@@ -79,6 +79,47 @@ ask_yes() { local a=; read -t "$1" -n 1 -r a || a=; echo; [ "${a,,}" = y ]; }
 guard_secs() { local v; v=$(sun_conf "$1" "$2"); case $v in ''|*[!0-9]*) v=$2;; esac; printf '%s' "$v"; }
 have_tty() { [ -t 0 ]; }
 
+# --- helper commands: clock, disk space, services; each is skipped where it is not installed ---
+CLOCK=${SUNSHINE_CLOCK:-/usr/local/bin/sunshine-clock}
+SPACE=${SUNSHINE_SPACE:-/usr/local/bin/sunshine-update-space}
+SERVICES=${SUNSHINE_SERVICES:-/usr/local/bin/sunshine-services}
+# confirm SETTING QUESTION: a question only a person at the terminal can answer with yes (tools.conf SETTING: seconds to answer)
+confirm() {
+  have_tty || return 1
+  printf '%s [y/N] (%s) ' "$2" "$(loc "no answer means no")"
+  ask_yes "$(guard_secs "$1" 30)"
+}
+# signatures and TLS need a usable clock; only an implausible one (status 2) holds the update back, and the user may overrule it
+clock_wrong() { [ -x "$CLOCK" ] || return 1; "$CLOCK" "${@:-check}"; [ $? = 2 ]; }
+clock_gate() {   # time synchronisation is only switched on when the clock is wrong and the user says so
+  clock_wrong || return 0
+  if confirm clock_timeout "$(loc "Switch on time synchronisation and try to set the clock?")"; then clock_wrong ensure --wait 5 || return 0; fi
+  confirm clock_timeout "$(loc "Update anyway?")" && return 0
+  bad "$(loc "Nothing was updated: set the clock first, then update again.")"; finish 1
+}
+# $@: the options of the coming pacman -Su; too little space is asked about once per run
+SPACE_OK=
+space_ok() {
+  [ -x "$SPACE" ] && [ -z "$SPACE_OK" ] || return 0
+  "$SPACE" "$@"; [ $? = 2 ] || return 0
+  confirm disk_space_timeout "$(loc "Update anyway?")" || return 1
+  SPACE_OK=1
+}
+# after the package step: services that still run replaced libraries; restarting them is asked, never assumed
+offer_service_restart() {
+  [ -x "$SERVICES" ] || return 0
+  local units rc a
+  units=$("$SERVICES" list --mark); rc=$?
+  [ "$rc" = 10 ] || return 0
+  say "Services still using the old libraries"
+  printf '  %s\n' $units
+  [ -t 0 ] || return 0
+  read -rp "$(loc "Restart these services now?") [y/N] " a || return 0
+  [ "${a,,}" = y ] || return 0
+  "$SERVICES" restart || bad "$(loc "Some services could not be restarted; restart the computer when convenient.")"
+}
+# --- end of helper commands ---
+
 # the names of the checks of sunshine-preflight that block, one per line
 preflight_blockers() {
   sunshine-preflight check --json 2>/dev/null | python3 -c '
@@ -146,6 +187,7 @@ snapshot_boot_gate() {   # the password again, then a random code of 10 characte
   read -r typed || return 1
   [ "$typed" = "$code" ] || { bad "$(loc "The code did not match: nothing was changed.")"; return 1; }
   SNAPSHOT_BOOT_OK=1
+  export SUNSHINE_SNAPSHOT_PACMAN=1   # the pacman guard hook would abort the transaction the user just allowed
 }
 # The updater updates itself first: its own packages (a tools sync cannot replace files a package owns), then it starts again from the new
 # copy, once (SUN_SELF_UPDATED), so a fixed updater is used by the run that fetched it, never only by the next one.
@@ -230,6 +272,9 @@ printf '%sGood to know:%s while the update runs you may see lines such as "WARNI
 # key that is already trusted; nothing else widens trust), so the signed tools release below can be verified. A failure is not fatal here: the
 # check of the update sources further down repeats it and stops the update.
 # Status 4 or 5 of the hook: what the repository serves is signed by a key this system does not trust (old key found, new key not found).
+[ -n "${SUN_INHIBITED:-}" ] || {
+  clock_gate   # before the first download
+}
 key_hook=/usr/lib/sunshine/pre-update.d/10-repo-keys
 if [ -z "${SUN_INHIBITED:-}" ] && [ -x "$key_hook" ]; then
   say "Signing keys"
@@ -347,28 +392,22 @@ fi
 /usr/local/bin/sunshine-identity check --quiet || { /usr/local/bin/sunshine-identity apply --quiet && ok "System identity restored"; }
 
 say "Refreshing the mirror list"
-refresh_mirrors() {   # rate-mirrors ranks the mirrors by speed; the old list is kept if anything goes wrong
-  command -v rate-mirrors >/dev/null || { bad "rate-mirrors is not installed yet (it is installed after this update and used next time): keeping the current list"; return 0; }
-  local target new
-  for target in arch:/etc/pacman.d/mirrorlist chaotic-aur:/etc/pacman.d/chaotic-mirrorlist; do
-    [ -f "${target#*:}" ] || continue
-    new=$(mktemp); cp -n "${target#*:}" "${target#*:}.sunshine-backup" 2>/dev/null
-    if sun_wait "Ranking the ${target%%:*} mirrors" /dev/null rate-mirrors --allow-root --protocol https --save="$new" "${target%%:*}" && grep -q '^Server' "$new"; then
-      install -m644 "$new" "${target#*:}" && ok "${target%%:*} mirrors ranked"
-    else bad "could not rank the ${target%%:*} mirrors: keeping the current list"; fi
-    rm -f "$new"
-  done
+refresh_mirrors() {   # sunshine-mirrors ranks, checks and keeps the old list when anything is wrong; "--now" ranks a recent list again
+  command -v sunshine-mirrors >/dev/null || { bad "sunshine-mirrors is not installed yet (it is installed by this update and used next time): keeping the current list"; return 0; }
+  local out rc; out=$(mktemp)
+  sun_wait "Ranking the mirrors" "$out" sunshine-mirrors refresh all "$@"; rc=$?
+  cat "$out"; rm -f "$out"
+  [ "$rc" = 0 ] || bad "could not refresh the mirror list: keeping the current list"
+  return 0
 }
 refresh_mirrors
 
 say "Updating system packages"
-free_mb=$(df --output=avail -BM / | tail -1 | tr -dc 0-9)
-if [ "${free_mb:-9999}" -lt 1500 ]; then bad "Less than 1.5 GB is free on the system disk: the update could fail halfway. Free some space first (sunshine-cleanup)."; finish 1; fi
 # the keyring first: a system that was off for months cannot verify new packages with its old keyring
 # A failed sync must end the update: pacman -Su on old databases finds nothing to do and would look like success.
 if ! pacman -Sy --noconfirm --needed archlinux-keyring >/dev/null 2>&1; then
   bad "The package databases could not be synced. Refreshing mirrors and trying once more."
-  refresh_mirrors
+  refresh_mirrors --now
   pacman -Sy --noconfirm --needed --disable-download-timeout archlinux-keyring || { bad "Nothing was updated: check the network and the mirrors, then run the update again."; offer_report; finish 1; }
 fi
 ok "Package keyring is current"
@@ -377,6 +416,7 @@ run_update() {
   local log rc reason clean conflicts path unknown clean_cmd
   local -a extra=() cmd
   DEP_RETRY=0
+  space_ok "${HOLD_ARGS[@]}" "${SKIP_ARGS[@]}" || return 1   # sized to this transaction, the databases are synced
   mkdir -p /var/log/sunshine; log=$(mktemp)
   cmd=(pacman -Su "${HOLD_ARGS[@]}" "${SKIP_ARGS[@]}")
   printf -v clean_cmd '%q ' "${cmd[@]}"
@@ -390,13 +430,14 @@ run_update() {
   fi
   case "$reason" in
     "invalid or corrupted package"*|*"PGP signature"*|*"unknown public key"*|*"key not found"*|*"not trusted"*)
+      if clock_wrong; then rm -f "$log"; bad "$(loc "Signatures fail because the clock is wrong: no downloaded file was deleted. Set the clock, then update again.")"; return 1; fi
       bad "A package signature or cached package failed verification. Refreshing Sunshine and Arch keys, clearing only damaged downloads, and retrying once."
       printf '%s\n' "$clean" | grep -oP '[^ ]+\.pkg\.tar\.[a-z]+' | sort -u | while read -r f; do rm -f "/var/cache/pacman/pkg/$(basename "$f")" "/var/cache/pacman/pkg/$(basename "$f").sig"; done
       /usr/local/bin/sunshine-repo ensure --quiet || { rm -f "$log"; return 1; }
       pacman -Sy --noconfirm --needed archlinux-keyring >/dev/null 2>&1 && pacman-key --populate >/dev/null 2>&1 || { rm -f "$log"; return 1; } ;;
     "download library error"*|*"failed retrieving"*)
       bad "A download failed. Refreshing mirrors and retrying once with the download timeout disabled."
-      refresh_mirrors; extra=(--disable-download-timeout) ;;
+      refresh_mirrors --now; extra=(--disable-download-timeout) ;;
     "conflicting files"*)
       # Some older images copied sunshine-base files into the root filesystem before
       # pacman owned them. Adopt only exact, unowned files named by pacman, then let
@@ -463,7 +504,7 @@ update_resolving() {
   return 1
 }
 system_update() {
-  if [ -n "$STATE_UPDATES" ]; then sunshine-state apply; else update_resolving; fi
+  if [ -n "$STATE_UPDATES" ]; then space_ok && sunshine-state apply; else update_resolving; fi
 }
 if system_update; then ok "System packages are up to date"
   # after the full update, never before: packages a flavor is still waiting for, then its remaining setup
@@ -532,6 +573,7 @@ pn=$(find /etc -name '*.pacnew' 2>/dev/null | head -5)
 if [ -d /usr/lib/modules ] && ! [ -d "/usr/lib/modules/$(uname -r)" ]; then
   printf '\n%sThe kernel was updated. Please restart your computer when convenient.%s\n' "$Y" "$N"
 fi
+offer_service_restart
 say "Apps you chose"
 # Stream AUR builds live instead of hiding hours of work behind `tail`. sunshine-apps writes the
 # full record to /var/log/sunshine/apps.log and prints the same progress here.

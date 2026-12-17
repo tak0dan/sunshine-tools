@@ -18,7 +18,7 @@
   },
   "usr/local/bin/sunshine-boot-repair": {
    "mode": "755",
-   "sha256": "86e9194f8f8954bff6c7054a70c26c36989d72ad4542922ca2871f0d034d00b8"
+   "sha256": "428dea072633dc46f4c7eae92b6c02970710b1df38264d3195d80a9d822c5b55"
   },
   "usr/local/bin/sunshine-bootguard": {
    "mode": "755",
@@ -30,7 +30,11 @@
   },
   "usr/local/bin/sunshine-cleanup": {
    "mode": "755",
-   "sha256": "66f44c0d88b178bc37dff2a83164502d67f9842caed1dc8168e468d3492f7c4e"
+   "sha256": "c92d6630b617702ec2f00eb25622b8a85a910a058b15becfb5f9809cf08d2180"
+  },
+  "usr/local/bin/sunshine-clock": {
+   "mode": "755",
+   "sha256": "3511f84ba490e8a35788d0a8e7e5400bc126c9eaad0905cf7ed31a945321389e"
   },
   "usr/local/bin/sunshine-crypt-setup": {
    "mode": "755",
@@ -38,7 +42,7 @@
   },
   "usr/local/bin/sunshine-desktops": {
    "mode": "755",
-   "sha256": "8b46ed139f2e55c184f58fbf926dc98b63e1476d9b5dd34b35f9b7c34da54455"
+   "sha256": "013ee9a869c3fee10e127c5f3e23e566298820034b2925fc27f518e607f8d3a7"
   },
   "usr/local/bin/sunshine-detect-location": {
    "mode": "755",
@@ -50,11 +54,11 @@
   },
   "usr/local/bin/sunshine-doctor": {
    "mode": "755",
-   "sha256": "314cccc0a321176add0f52ca7dea999ecc501a6796e51e335052646ed6de051c"
+   "sha256": "7121a50332c0e24f6b3436057923e5ab7d65c269d14f428c28745dc56507b6d5"
   },
   "usr/local/bin/sunshine-drivers": {
    "mode": "755",
-   "sha256": "b065e956731b4b274b6d267992f5afd3069941afe16d652cecb4fc37514cbd7b"
+   "sha256": "03f118ab6f34f3dd11162c722be6b1b865546fc7b20fcea9ad1f16c0d5bc9b4f"
   },
   "usr/local/bin/sunshine-eirwen-install": {
    "mode": "755",
@@ -63,6 +67,14 @@
   "usr/local/bin/sunshine-eirwen-preflight": {
    "mode": "755",
    "sha256": "0497a88a0485b02565eabbec5f188c70b9f4a3e2682561b0dfdc0ad5f75fb72f"
+  },
+  "usr/local/bin/sunshine-enable-services": {
+   "mode": "755",
+   "sha256": "7eb689f90af10ee14121a809b5bfa73f49ef0b928087236f6df8f283c41d005f"
+  },
+  "usr/local/bin/sunshine-esp-fallback": {
+   "mode": "755",
+   "sha256": "01c9ae3e5430d0c33d6dc7d2edd7867e93af93819816b6365609ee1e9f101ec3"
   },
   "usr/local/bin/sunshine-factory-reset": {
    "mode": "755",
@@ -78,7 +90,7 @@
   },
   "usr/local/bin/sunshine-fix-pacman": {
    "mode": "755",
-   "sha256": "8d937be0825614f214adc04e7e382ab97a7f01b9058c85a789e9aee7afad5519"
+   "sha256": "356c46fefcc6fcb16956ac3b9b43e075fcee0f1fa6af6c0b6159c2bc6290d9a6"
   },
   "usr/local/bin/sunshine-flavor-install": {
    "mode": "755",
@@ -96,6 +108,10 @@
    "mode": "755",
    "sha256": "2397d6a382398db678df8947617871d342cfbf1ee578bbb7abc8f478cf1ca9a4"
   },
+  "usr/local/bin/sunshine-hold-explicit": {
+   "mode": "755",
+   "sha256": "e722ce4534f0903b998477a9b32c3ed407ea1e3f6e1c252eeda85711d7244944"
+  },
   "usr/local/bin/sunshine-hyprland-install": {
    "mode": "755",
    "sha256": "279d756ec650670c86e1fbc1b50caa3873d12c10af19d4b5cd3fa5c4d14d179e"
@@ -110,7 +126,7 @@
   },
   "usr/local/bin/sunshine-install": {
    "mode": "755",
-   "sha256": "4f2b6bc8979d0f4b53ae1f431f37ba7737484f32f832248d39eee34546d532f0"
+   "sha256": "1ba03eb9993b412b3b036d02c6a3476731f1204277a7d11e700eece22cc8a800"
   },
   "usr/local/bin/sunshine-installer": {
    "mode": "755",
@@ -122,11 +138,15 @@
   },
   "usr/local/bin/sunshine-kernel": {
    "mode": "755",
-   "sha256": "4c3ed2d488ae4dcd67c206c81e59b3f1895ce24695ca3d5b8df6203bed2cad3b"
+   "sha256": "e522b67ca87e73aacb73cd1b2c9362d0faea3ac813be9c3e930d10f33622b720"
+  },
+  "usr/local/bin/sunshine-keyring-ensure": {
+   "mode": "755",
+   "sha256": "5f99ac3c8a196e5e8fde0673ca035ea0258ffe24c3a8ec583441b130d47bd430"
   },
   "usr/local/bin/sunshine-live-nvidia": {
    "mode": "755",
-   "sha256": "06c3a3284f5e3f0dce69a25c7dff5fe184051c9cc8af36beb4f7e4167d7b8955"
+   "sha256": "6cbcf938eec7c081e27088cbb641872e961360c5ec7b5d365dceca8ebff81ac2"
   },
   "usr/local/bin/sunshine-live-setup": {
    "mode": "755",
@@ -134,7 +154,7 @@
   },
   "usr/local/bin/sunshine-migrate": {
    "mode": "755",
-   "sha256": "38f7737f14c34a71f8c5b16529f1ba6c56c6dfa77882e88f00de03dd01f3efe3"
+   "sha256": "d86ed4ed84f88246bb32d5ae1d0b8bc3111124b958b4b1129773ce868d059047"
   },
   "usr/local/bin/sunshine-nix-preflight": {
    "mode": "755",
@@ -146,7 +166,7 @@
   },
   "usr/local/bin/sunshine-nvidia-initramfs": {
    "mode": "755",
-   "sha256": "dd6a05c6f05d7dd6b2872798b7b2da66b73a748dbb15c65891b1d902518e51fe"
+   "sha256": "3ea30746ab02bff93fd222583f9ec922bac97ec3a3eb1810f3ba24bb644c1caf"
   },
   "usr/local/bin/sunshine-pacnew": {
    "mode": "755",
@@ -170,7 +190,7 @@
   },
   "usr/local/bin/sunshine-post-install": {
    "mode": "755",
-   "sha256": "750d4c72596378fae948a1f684f73772b1f0455a84b341afa901b61eb0f0ec91"
+   "sha256": "0113f8fe1d052affafa02f98732bca9099747d1e180ee1563ce230f8eff6621d"
   },
   "usr/local/bin/sunshine-prompt": {
    "mode": "755",
@@ -202,7 +222,7 @@
   },
   "usr/local/bin/sunshine-rescue": {
    "mode": "755",
-   "sha256": "908d40e6d01d4e8fe3c66d273b288eae73879df3cf756d608210cf5a9450e6c7"
+   "sha256": "0cf3c6ce22f8dfbd2f338d2732ed7911b03661f876e9cb3678799164a00b0a7c"
   },
   "usr/local/bin/sunshine-rescue-boot": {
    "mode": "755",
@@ -227,6 +247,10 @@
   "usr/local/bin/sunshine-secureboot": {
    "mode": "755",
    "sha256": "548b3dfa247f004482cbf9eaf4e824a5a51e2922e48d70587ea89013e97ec2d1"
+  },
+  "usr/local/bin/sunshine-services": {
+   "mode": "755",
+   "sha256": "8407af22075282a489d84bdef0fe7c3f83f595d1a794d42fb6fa4d025d5956f4"
   },
   "usr/local/bin/sunshine-session": {
    "mode": "755",
@@ -294,11 +318,15 @@
   },
   "usr/local/bin/sunshine-update-notifier": {
    "mode": "755",
-   "sha256": "c9162b0bb6c92c553c800cc2f091145ad48357f57b4684be4abe613bff8078a9"
+   "sha256": "f64079a5e5a919deafcd4fb6f37f4e4ebfb1a5cb2ddd9bb3c1702be412ebb58c"
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "3e5b76c794bd6a01359289599f68c2159025bb4be7077d588accbe012c7beca7"
+   "sha256": "4851666bfcfe305f388491348101bb8b88dc3722cc37cfbd22c74a21995ea34e"
+  },
+  "usr/local/bin/sunshine-update-space": {
+   "mode": "755",
+   "sha256": "abf65d8f6e849aadb160006f57ee2f649fbc97e035c4bd568f3f2cdae43b3830"
   },
   "usr/local/bin/sunshine-visuals": {
    "mode": "755",
@@ -328,9 +356,17 @@
    "mode": "644",
    "sha256": "c7ab681955c9042bb5fb508e02d1e8df6ddf757ff83c9f71b24370667f328fb6"
   },
+  "usr/local/lib/sunshine/hooks.sh": {
+   "mode": "644",
+   "sha256": "9e8fbf5abeff8287e32ca2a974fc84a1af156398fbd208c2d929be1cd7f40200"
+  },
   "usr/local/lib/sunshine/i18n.py": {
    "mode": "644",
    "sha256": "786984ce3710fbb19e906e95add865873eec3403910a6af6d3a23c362997e552"
+  },
+  "usr/local/lib/sunshine/nvidia.sh": {
+   "mode": "644",
+   "sha256": "7b6dfc2f310aae06c1ed4e9edb4b83b8ecd47ff4eccb08bd8404158b60ae2eb3"
   },
   "usr/local/lib/sunshine/ui.sh": {
    "mode": "644",
@@ -390,11 +426,11 @@
   },
   "usr/share/libalpm/hooks/92-sunshine-reboot-recommended.hook": {
    "mode": "644",
-   "sha256": "d04e14eef0f15b4756eea658c052af895ade16905c536f3591e781013a7ec55b"
+   "sha256": "86176c6630459f4a6f2b7b565db335a56d124d281cb46f00778f47132c5acfc6"
   },
   "usr/share/libalpm/hooks/93-sunshine-nvidia-initramfs.hook": {
    "mode": "644",
-   "sha256": "072ea60235eb79ac50e39e50235eee753646444e1ad540038a538ade77f44333"
+   "sha256": "d0035d5419f52a60ffe142b7ef2a8f3ec1c67f6af2f7422bb28cbf88fd398e66"
   },
   "usr/share/libalpm/hooks/94-sunshine-migrate.hook": {
    "mode": "644",
@@ -458,7 +494,7 @@
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "cd49a35d01cc91ea9d5a00a0f12be60e90e9357c99e3f07ef079d79bc2fdab86"
+   "sha256": "47b0544b7af8e810f831edd88f30f5d882b7fc525f4ea14078bc8d40fd81f8e0"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -564,10 +600,22 @@
    "mode": "755",
    "sha256": "427cfe808caec392e29615f98e5bb6a3da8e6e0c95c8de02efcb3a667a884cd1"
   },
+  "usr/share/sunshine/migrations/0021-pacman-check-space.sh": {
+   "mode": "755",
+   "sha256": "69086e08b1eab83814c24103714212e6f46d5898c83151bee084f8f5442c5699"
+  },
   "usr/share/sunshine/migrations/0022-end4-not-managed.sh": {
    "mode": "755",
    "sha256": "1d8675f32567bd65e9bd3d3092f49c4a485f251deb6208c030c9d6b7dace50f5"
+  },
+  "usr/share/sunshine/migrations/0023-nvidia-leftovers.sh": {
+   "mode": "755",
+   "sha256": "90416e0b59c1c9702d2fa2382d66bae19dcb484f10eac677127b839fed703301"
+  },
+  "usr/share/sunshine/migrations/0024-hold-boot-packages.sh": {
+   "mode": "755",
+   "sha256": "d571ba02b35e97619cb8fd16681aa7757ac3b387c50f94caea8bcc2ff13aea31"
   }
  },
- "version": "2026.12.17.693"
+ "version": "2026.12.17.737"
 }

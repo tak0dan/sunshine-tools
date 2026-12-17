@@ -23,7 +23,7 @@ else
   # no .pacnew: take the stock configuration out of the cached pacman package, or write a minimal one (sunshine-repo adds the rest below)
   new=$(mktemp)
   for p in /var/cache/pacman/pkg/pacman-[0-9]*.pkg.tar.zst; do [ -f "$p" ] && bsdtar -xOf "$p" etc/pacman.conf > "$new" 2>/dev/null; done
-  grep -q '^\[core\]' "$new" && grep -q '^\[extra\]' "$new" || printf '%s\n' '[options]' 'HoldPkg = pacman glibc' 'Architecture = auto' 'CheckSpace' 'ParallelDownloads = 5' \
+  grep -q '^\[core\]' "$new" && grep -q '^\[extra\]' "$new" || printf '%s\n' '[options]' 'HoldPkg = pacman glibc mkinitcpio grub btrfs-progs sunshine-base' 'Architecture = auto' 'CheckSpace' 'ParallelDownloads = 5' \
     'SigLevel = Required DatabaseOptional' 'LocalFileSigLevel = Optional' '' '[core]' 'Include = /etc/pacman.d/mirrorlist' '' '[extra]' 'Include = /etc/pacman.d/mirrorlist' > "$new"
   [ ! -f /etc/pacman.conf ] || cp /etc/pacman.conf /etc/pacman.conf.broken
   install -m644 "$new" /etc/pacman.conf && ok "core/extra were missing: wrote a standard pacman.conf (old one kept as pacman.conf.broken)" || fail "could not write /etc/pacman.conf"
@@ -41,29 +41,23 @@ done
 command -v faillock >/dev/null && for u in $(awk -F: '$3>=1000 && $3<60000{print $1}' /etc/passwd); do faillock --user "$u" 2>/dev/null | grep -q '^[0-9]' && faillock --user "$u" --reset && ok "login lock of $u cleared"; done
 grep -q '^ParallelDownloads' /etc/pacman.conf || sed -i 's/^#ParallelDownloads.*/ParallelDownloads = 5/' /etc/pacman.conf
 
-sec "$(t repair_keyring 'Keyring')"           # reset the keyring when it is broken
-reset_keyring() {
-  local g=/etc/pacman.d/gnupg
-  if mountpoint -q "$g"; then find "$g" -mindepth 1 -delete 2>/dev/null          # live session: the directory is a mount, empty it instead
-  else rm -rf "$g"; fi
-  [ -z "$(ls -A "$g" 2>/dev/null)" ] || return 1                                    # still there: do not claim success
-  pacman-key --init >/dev/null 2>&1 && pacman-key --populate >/dev/null 2>&1
-}
-if [ "${1:-}" = --reset-keys ] || ! pacman-key --list-keys >/dev/null 2>&1; then
-  if reset_keyring; then ok "keyring recreated and populated"; else fail "the keyring could not be recreated (the directory is busy or init failed)"; fi
-elif pacman-key --populate >/dev/null 2>&1; then ok "keyring populated"
-else fail "pacman-key --populate failed"; fi
+sec "$(t repair_keyring 'Keyring')"           # rebuilt only beside the old one, see sunshine-keyring-ensure
+force=; [ "${1:-}" != --reset-keys ] || force=--force
+[ -n "$force" ] || pacman-key --populate >/dev/null 2>&1   # adds what is missing without dropping keys you added
+if /usr/local/bin/sunshine-keyring-ensure $force; then ok "keyring populated"
+else fail "the keyring could not be recreated (see above; the old one was not changed)"; fi
 
-sec "$(t repair_mirrors 'Mirrors')"            # eos-rankmirrors / reflector-simple: rank, keep a backup, fall back to the old list
-cp -n /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.sunshine-backup
-new=$(mktemp)
-if command -v rate-mirrors >/dev/null && sun_wait "Ranking the mirrors" /dev/null rate-mirrors --allow-root --protocol https --save="$new" arch && grep -q '^Server' "$new"; then
-  install -m644 "$new" /etc/pacman.d/mirrorlist && ok "mirrors ranked (rate-mirrors)"
-elif command -v reflector >/dev/null && sun_wait "Ranking the mirrors" /dev/null reflector --latest 20 --protocol https --sort rate --save "$new" && grep -q '^Server' "$new"; then
-  install -m644 "$new" /etc/pacman.d/mirrorlist && ok "mirrors ranked (reflector)"
+sec "$(t repair_mirrors 'Mirrors')"            # ranked and checked by sunshine-mirrors; a list you edited yourself is kept while it works
+if command -v sunshine-mirrors >/dev/null; then
+  sunshine-mirrors refresh all --now || fail "could not refresh the mirror list (the current one is kept)"
 else echo "$(loc "mirror ranking was not possible (no tool, or no network): keeping the current list")"; fi
-rm -f "$new"
-grep -q '^Server' /etc/pacman.d/mirrorlist || { cp /etc/pacman.d/mirrorlist.sunshine-backup /etc/pacman.d/mirrorlist; grep -q '^Server' /etc/pacman.d/mirrorlist || echo 'Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch' >> /etc/pacman.d/mirrorlist; bad "no usable mirror: restored the backup / added the Arch geo mirror"; }
+# whatever ranked (or did not): at least one of the first three servers must answer, otherwise the Arch geo mirror goes first
+mirror_answers() { local u; u=${1//\$repo/core}; u=${u//\$arch/x86_64}; curl -fsS --max-time 12 -r 0-1023 -o /dev/null "$u/core.db" 2>/dev/null; }
+alive=0; while read -r s; do mirror_answers "$s" && { alive=1; break; }; done < <(sed -n 's/^[[:space:]]*Server[[:space:]]*=[[:space:]]*//p' /etc/pacman.d/mirrorlist | head -3)
+if [ $alive = 0 ]; then
+  { echo 'Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch'; cat /etc/pacman.d/mirrorlist; } > /etc/pacman.d/mirrorlist.new && mv -f /etc/pacman.d/mirrorlist.new /etc/pacman.d/mirrorlist
+  bad "no mirror of the list answered: put the Arch geo mirror first"
+fi
 
 sec "Sunshine repository"
 /usr/local/bin/sunshine-repo ensure && ok "[sunshine] repository is configured" || fail "could not configure the [sunshine] repository"

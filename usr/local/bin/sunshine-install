@@ -76,7 +76,7 @@ cleanup() {
   if [ -f "$MNT/root/.sunshine-cred" ]; then shred -u "$MNT/root/.sunshine-cred" 2>/dev/null || rm -f "$MNT/root/.sunshine-cred"; fi
   [ "$PREPARED" = 1 ] && return 0
   mountpoint -q "$MNT" && { sync; umount -R "$MNT" 2>/dev/null || umount -Rl "$MNT" 2>/dev/null; }
-  [ -e /dev/mapper/cryptroot ] && cryptsetup close cryptroot 2>/dev/null
+  [ -n "${CRYPT_OPENED:-}" ] && cryptsetup close cryptroot 2>/dev/null
   if [ -n "$SECRET_TMP" ] && [ -f "$SECRET_TMP/luks.key" ]; then
     shred -u "$SECRET_TMP/luks.key" 2>/dev/null || rm -f "$SECRET_TMP/luks.key"
   fi
@@ -105,9 +105,53 @@ if [ -z "$DISK" ]; then
   DISK=$(dialog --stdout --title "$TITLE" --menu "Select the target disk.\n\nTHE ENTIRE DISK WILL BE ERASED." 20 76 10 "${items[@]}") || { cleanup; exit 130; }
 fi
 [ -b "$DISK" ] || die "$DISK is not a block device."
-# never allow installing onto the medium we booted from
-live_dev=$(findmnt -no SOURCE /run/archiso/bootmnt 2>/dev/null || true)
-[ -n "$live_dev" ] && [[ "$live_dev" == "$DISK"* ]] && die "$DISK is the live boot medium."
+# never allow installing onto the medium we booted from. It can sit behind a device-mapper (Ventoy), a loop device
+# (ISO file booted by GRUB) or be unmounted again (copy to RAM), so follow every boot source down to its disks.
+disks_under() { # device
+  local name type back
+  while read -r name type; do
+    case "$type" in
+      part|dm) ;;
+      loop) echo "$name"; back=$(losetup -nO BACK-FILE "$name" 2>/dev/null)
+            [ -z "$back" ] || disks_under "$(findmnt -no SOURCE -T "$back" 2>/dev/null | sed 's/\[.*//')" ;;
+      *) echo "$name" ;;
+    esac
+  done < <([ -z "$1" ] || lsblk -snrpo NAME,TYPE "$1" 2>/dev/null)
+}
+mounted_sources() {
+  local dir
+  for dir in bootmnt img_dev; do findmnt -no SOURCE "/run/archiso/$dir" 2>/dev/null | sed 's/\[.*//'; done
+}
+named_sources() {   # by identity from the command line: any disk carrying the same ISO answers to it
+  local word value
+  set -f   # a word such as * must stay a word
+  for word in $(cat "${SUNSHINE_CMDLINE:-/proc/cmdline}" 2>/dev/null); do
+    value=${word#*=}
+    case "$word" in
+      archisosearchuuid=*) blkid -t "UUID=$value" -o device ;;
+      archisolabel=*) blkid -t "LABEL=$value" -o device ;;
+      archisodevice=*|img_dev=*) case "$value" in *=*) blkid -t "$value" -o device ;; *) echo "$value" ;; esac ;;
+    esac
+  done
+}
+disks_of() { local source_; for source_ in $("$1"); do disks_under "$source_"; done; }
+live_disks() {   # what is mounted says which medium we booted from; the names are asked only when nothing is (copy to RAM)
+  local found
+  found=$(disks_of mounted_sources)
+  [ -n "$found" ] || found=$(disks_of named_sources)
+  echo "$found"
+}
+DISK=$(readlink -f "$DISK")
+if [ "$PREPARED" != 1 ]; then   # a prepared target is never erased
+  # a partition given as SUNSHINE_DISK would be wiped before anything noticed
+  case "$(lsblk -dnro TYPE "$DISK" 2>/dev/null)" in disk|loop) ;; *) die "$DISK is not a whole disk." ;; esac
+  live_disks | grep -Fxq "$DISK" && die "$DISK is the live boot medium."
+else
+  # sunshine-upgrade passes the parent of the root device: a partition when the root is a logical volume. GRUB needs the disk.
+  whole=$(lsblk -snrpo NAME,TYPE "$DISK" 2>/dev/null | awk '$2=="disk" || $2=="loop" {print $1}' | sort -u)
+  [ -n "$whole" ] && [ "$(wc -l <<<"$whole")" = 1 ] || die "Cannot find the one disk under $DISK. No disk changes were made."
+  DISK=$whole
+fi
 
 HOSTNAME_=${SUNSHINE_HOSTNAME:-sunshine}
 USERNAME=${SUNSHINE_USER:-}
@@ -152,6 +196,7 @@ disk_sizes() { # sets need (uncompressed system), have (disk) and want, includin
 fits() { disk_sizes "$1"; [ "$have" -gt 0 ] && [ "$need" -gt 0 ] && [ "$have" -ge "$want" ]; }
 estimate_flavor_packages() {
   [ "$PREPARED" != 1 ] || return 0
+  [ "${CLOCK_BAD:-0}" != 1 ] || { FLAVOR_OFFLINE=1; PACKAGE_BYTES=0; return 0; }
   command -v sunshine-flavor >/dev/null || return 0
   [ "$AUTO" = 1 ] || dialog --title "$TITLE" --infobox "Checking internet access and estimating storage for $FLAVOR…\nNo disk changes have been made." 6 72
   local estimate
@@ -162,6 +207,17 @@ estimate_flavor_packages() {
     *) die "Invalid package-size estimate; no disk changes have been made." ;;
   esac
 }
+
+# A wrong clock breaks signatures and TLS: the online steps are skipped then, the offline installation goes on.
+CLOCK_BAD=0
+if [ -x /usr/local/bin/sunshine-clock ]; then
+  /usr/local/bin/sunshine-clock ensure
+  if [ $? = 2 ]; then
+    CLOCK_BAD=1; FLAVOR_OFFLINE=1
+    note="The clock is wrong, so nothing is downloaded: this installation uses only what is on the medium. Update after setting the time."
+    info "$note"; [ "$AUTO" = 1 ] || dialog --title "$TITLE" --msgbox "$note" 9 66
+  fi
+fi
 
 if [ "$AUTO" != 1 ]; then
   ask_input HOSTNAME_ "Computer name:" "$HOSTNAME_"
@@ -292,19 +348,63 @@ if [ "$PREPARED" = 1 ]; then
 else
 # ---------- partition ----------
 info "Partitioning $DISK ($BOOT)"
-release_disk() {
-  sync
-  mountpoint -q "$MNT" && umount -R "$MNT" 2>/dev/null || umount -Rl "$MNT" 2>/dev/null || true
-  for p in $(lsblk -lnpo NAME "$DISK" | tail -n +2); do
-    umount -R "$p" 2>/dev/null || umount -Rl "$p" 2>/dev/null || true
-  done
-  while read -r source target rest; do
-    case "$source" in
-      "$DISK"*|/dev/mapper/*|/dev/dm-*)
-        umount -R "$target" 2>/dev/null || umount -Rl "$target" 2>/dev/null || true
-        ;;
+# Only what belongs to the target disk is released: the disk, its partitions and what is stacked on them (LUKS, LVM).
+# Mappings, mounts and swap of other disks are never touched.
+on_disk() { # device path
+  local dev
+  case "$1" in /*) dev=$(readlink -f "$1") ;; *) return 1 ;; esac
+  for name in "${held[@]}"; do [ "$dev" != "$(readlink -f "$name")" ] || return 0; done
+  return 1
+}
+release_swap_and_mounts() {
+  local source target rest proc=${SUNSHINE_PROC:-/proc}
+  while read -r source rest; do
+    printf -v source '%b' "$source"     # /proc/swaps escapes a space as \040
+    case "$rest" in
+      partition*) on_disk "$source" && swapoff "$source" 2>/dev/null ;;
+      file*) on_disk "$(findmnt -no SOURCE -T "$source" 2>/dev/null | sed 's/\[.*//')" && swapoff "$source" 2>/dev/null ;;
     esac
-  done < /proc/mounts
+  done < "$proc/swaps"
+  while read -r source target rest; do
+    on_disk "$source" || continue
+    printf -v target '%b' "$target"     # mounts escapes spaces as \040
+    umount -R "$target" 2>/dev/null || umount -Rl "$target" 2>/dev/null || true
+  done < "$proc/mounts"
+}
+# Sets of devices that are useless when one member is erased: "SET DEVICE" per member (volume groups, arrays, multi-device filesystems).
+device_sets() {
+  lsblk -rnpo NAME,FSTYPE,UUID | awk '$2 ~ /^(btrfs|linux_raid_member|zfs_member)$/ && $3 != "" {print $3, $1}'
+  ! command -v pvs >/dev/null || pvs --noheadings -o vg_name,pv_name 2>/dev/null | awk 'NF == 2'
+}
+shared_with_another_disk() {   # says what erasing $DISK would break on another disk; silent when nothing
+  local node type other
+  while read -r node type; do   # arrays, multipath and volumes that are active now
+    case "$type" in disk|part|loop) continue ;; esac
+    other=$(lsblk -snrpo NAME,TYPE "$node" | awk -v own="$DISK" '($2 == "disk" || $2 == "loop") && $1 != own {print $1}' | sort -u | paste -sd' ')
+    [ -z "$other" ] || { echo "$node also lives on $other"; return; }
+  done < <(lsblk -lnpo NAME,TYPE "$DISK")
+  # and those that are not: nothing is stacked on an inactive member
+  device_sets | awk -v own="$(lsblk -lnpo NAME "$DISK" | paste -sd' ')" '
+    BEGIN { n = split(own, list, " "); for (i = 1; i <= n; i++) mine[list[i]] = 1 }
+    { if ($2 in mine) here[$1] = $2; else there[$1] = $2 }
+    END { for (set in here) if (set in there) { print here[set] " belongs together with " there[set]; exit } }'
+}
+check_target() {
+  local why
+  why=$(shared_with_another_disk)
+  [ -z "$why" ] || die "Erasing $DISK would destroy data on another disk: $why. Remove that array, volume group or filesystem first, or disconnect the other disk. No disk changes were made."
+  # a 'cryptroot' on the target itself is closed by release_disk
+  [ "$ENCRYPT" != yes ] || ! dmsetup info cryptroot >/dev/null 2>&1 || lsblk -lnpo NAME "$DISK" | grep -Fxq /dev/mapper/cryptroot ||
+    die "Another encrypted disk is open as 'cryptroot'. Close it (cryptsetup close cryptroot) and retry. No disk changes were made."
+}
+release_disk() {
+  local -a tree held=()
+  local i name type info pid p
+  sync
+  mapfile -t tree < <(lsblk -lnpo NAME,TYPE "$DISK")
+  for i in "${tree[@]}"; do held+=("${i%% *}"); done
+  mountpoint -q "$MNT" && { umount -R "$MNT" 2>/dev/null || umount -Rl "$MNT" 2>/dev/null; }
+  release_swap_and_mounts
   # Other installer/helper processes may retain private mount namespaces.
   # Unmount the target through each namespace, otherwise the block device stays
   # registered and mkfs reports "Device or resource busy".
@@ -312,27 +412,12 @@ release_disk() {
     pid=${info#/proc/}; pid=${pid%/mountinfo}
     nsenter --target "$pid" --mount -- umount -R -l "$MNT" 2>/dev/null || true
   done
-  for info in $(grep -l "$DISK" /proc/[0-9]*/mountinfo 2>/dev/null); do
-    pid=${info#/proc/}; pid=${pid%/mountinfo}
-    nsenter --target "$pid" --mount -- findmnt -rn -S "$DISK" >/dev/null 2>&1 &&
-      nsenter --target "$pid" --mount -- umount -R -l "$MNT" 2>/dev/null || true
+  # children come after their parents in the list: close from the end
+  for ((i = ${#tree[@]} - 1; i >= 0; i--)); do
+    read -r name type <<<"${tree[i]}"
+    case "$type" in disk|part|loop) continue ;; raid*) mdadm --stop "$name" 2>/dev/null || true; continue ;; esac
+    cryptsetup close "${name##*/}" 2>/dev/null || dmsetup remove --force --deferred "${name##*/}" 2>/dev/null || true
   done
-  swapoff -a 2>/dev/null || true
-
-  for m in $(dmsetup ls 2>/dev/null | awk '{print $1}'); do
-    [ -n "$m" ] || continue
-    cryptsetup status "$m" >/dev/null 2>&1 && cryptsetup close "$m" 2>/dev/null || true
-  done
-  [ -e /dev/mapper/cryptroot ] && cryptsetup close cryptroot 2>/dev/null || true
-  if command -v dmsetup >/dev/null; then
-    while read -r dm_name dm_rest; do
-      [ -n "$dm_name" ] || continue
-      dmsetup deps "$dm_name" >/dev/null 2>&1 || continue
-      if dmsetup deps "$dm_name" 2>/dev/null | grep -Eq "(^|[[:space:],])${DISK#/dev/}([[:digit:]]+)?([[:space:],]|$)"; then
-        dmsetup remove --force --deferred "$dm_name" 2>/dev/null || dmsetup remove -f "$dm_name" 2>/dev/null || true
-      fi
-    done < <(dmsetup ls 2>/dev/null)
-  fi
   for p in $(lsblk -lnpo NAME "$DISK" | tail -n +2); do
     command -v btrfs >/dev/null && btrfs device scan --forget "$p" >/dev/null 2>&1 || true
   done
@@ -361,6 +446,8 @@ release_disk() {
   return 1
 }
 
+# every refusal comes before the first change
+check_target
 if ! release_disk; then
   die "The disk is still held by mounted filesystems or device-mapper after cleanup: unmount and close its mappings, then retry. Target: $DISK"
 fi
@@ -381,6 +468,7 @@ if [ "$ENCRYPT" = yes ]; then
   # LUKS1: GRUB reads it directly, so the boot menu can unlock the disk (LUKS2 with Argon2 is not readable by GRUB)
   cryptsetup luksFormat --type luks1 --batch-mode "$RAWROOT" "$SECRET_TMP/luks.key" || die "cryptsetup luksFormat failed"
   cryptsetup open "$RAWROOT" cryptroot --key-file "$SECRET_TMP/luks.key" || die "cryptsetup open failed"
+  CRYPT_OPENED=1
   ROOT=/dev/mapper/cryptroot
 fi
 
@@ -391,7 +479,7 @@ fmt() {
   for i in 1 2 3; do
     "$@" >/dev/null && return 0
     echo "formatting failed (try $i of 3): releasing the device and retrying"
-    umount -R "$MNT" 2>/dev/null; swapoff -a 2>/dev/null
+    umount -R "$MNT" 2>/dev/null
     for info in $(grep -l "$DISK" /proc/[0-9]*/mountinfo 2>/dev/null); do
       pid=${info#/proc/}; pid=${pid%/mountinfo}
       nsenter --target "$pid" --mount -- umount -R -l "$MNT" 2>/dev/null || true
@@ -509,15 +597,26 @@ default_image="/boot/initramfs-linux.img"
 fallback_image="/boot/initramfs-linux-fallback.img"
 fallback_options='-S autodetect'
 EOF
-{ echo 'HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont block'"$([ "$ENCRYPT" = yes ] && echo ' encrypt')"' filesystems fsck)'
-  [ "$ENCRYPT" = yes ] && echo 'FILES=(/crypto_keyfile.bin)'; } > "$MNT/etc/mkinitcpio.conf.d/sunshine.conf"
+. /usr/local/lib/sunshine/hooks.sh || die "The initramfs hook list is missing from the live system."
+if [ "$ENCRYPT" = yes ]; then
+  sunshine_hooks "$MNT" encrypt && echo 'FILES=(/crypto_keyfile.bin)' >> "$MNT/etc/mkinitcpio.conf.d/sunshine.conf"
+else
+  sunshine_hooks "$MNT"
+fi || die "Could not write the initramfs configuration."
 
 sun_run "Preparing restore points" /usr/bin/sunshine-snapshots-setup "$MNT" || true   # btrfs only: snapper, snapshot boot entries (after the initramfs config exists)
+# a virtual machine needs its guest service (clipboard, resolution, shutdown): the live-only symlinks were not copied
+case "$(systemd-detect-virt 2>/dev/null)" in
+  oracle) GUEST_UNITS=vboxservice.service ;;
+  vmware) GUEST_UNITS="vmtoolsd.service vmware-vmblock-fuse.service" ;;
+  kvm|qemu) GUEST_UNITS="qemu-guest-agent.service spice-vdagentd.service" ;;
+  *) GUEST_UNITS= ;;
+esac
 cat > "$MNT/root/.sunshine-chroot.sh" <<EOS
 set -e
 locale-gen
 # microcode: userspace images must live in /boot for GRUB
-pacman-key --init >/dev/null 2>&1 && pacman-key --populate >/dev/null 2>&1 || true
+/usr/local/bin/sunshine-keyring-ensure || { echo "WARNING: the package keyring could not be built"; : > /root/.sunshine-keyring-failed; }
 userdel $([ "$PREPARED" = 1 ] || echo -r) sunshine 2>/dev/null || true
 getent group sunshine >/dev/null && groupdel sunshine 2>/dev/null || true
 # Register sunshine-base before creating the first user: its /etc/skel fastfetch link must be present for useradd.
@@ -526,25 +625,16 @@ useradd -m -G wheel,audio,video,storage,optical,lp,network,power,input,i2c -s /u
 passwd -l root >/dev/null
 sed -i 's/^# \(%wheel ALL=(ALL:ALL) ALL\)/\1/' /etc/sudoers
 mkinitcpio -k "$KVER" -g /boot/initramfs-linux.img
-systemctl enable NetworkManager.service sddm.service bluetooth.service cups.socket power-profiles-daemon.service systemd-timesyncd.service systemd-resolved.service fstrim.timer >/dev/null 2>&1
+# the rescue image (every driver); without it the system still starts
+mkinitcpio -k "$KVER" -g /boot/initramfs-linux-fallback.img -S autodetect || { rm -f /boot/initramfs-linux-fallback.img; echo "WARNING: no fallback initramfs"; }
+/usr/local/bin/sunshine-enable-services --required NetworkManager.service sddm.service \
+  --optional bluetooth.service cups.socket power-profiles-daemon.service systemd-timesyncd.service systemd-resolved.service fstrim.timer $GUEST_UNITS
 systemctl set-default graphical.target
 # the login screen starts on Plasma (the main desktop; Hyprland stays one click away in the session menu)
 mkdir -p /var/lib/sddm; printf '[Last]\nSession=/usr/share/sunshine/wayland-sessions/plasma.desktop\nUser=%s\n' "$USERNAME" > /var/lib/sddm/state.conf; chown -R sddm:sddm /var/lib/sddm 2>/dev/null || true
 # the live image runs systemd-networkd next to NetworkManager; on the installed system that only blocks the boot (its wait-online unit times out after 2 minutes)
-systemctl disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service NetworkManager-wait-online.service >/dev/null 2>&1
-systemctl mask systemd-networkd-wait-online.service >/dev/null 2>&1
-# a virtual machine needs its guest service (clipboard, resolution, shutdown): the live-only symlinks were not copied, so enable the right one here
-case "$(systemd-detect-virt 2>/dev/null)" in
-  oracle) systemctl enable vboxservice.service >/dev/null 2>&1 ;;
-  vmware) systemctl enable vmtoolsd.service vmware-vmblock-fuse.service >/dev/null 2>&1 ;;
-  kvm|qemu)
-    systemctl enable qemu-guest-agent.service >/dev/null 2>&1
-    # spice-vdagent is optional; the base image may not include its unit.
-    if [ -e /usr/lib/systemd/system/spice-vdagentd.service ]; then
-      systemctl enable spice-vdagentd.service >/dev/null 2>&1
-    fi
-    ;;
-esac
+systemctl disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service NetworkManager-wait-online.service >/dev/null 2>&1 || true
+systemctl mask systemd-networkd-wait-online.service >/dev/null 2>&1 || true
 /usr/bin/spkg on || true      # first installation only (a user's later "spkg off" stays)
 # the live medium's NVIDIA driver and settings: kept only when this computer runs on them
 /usr/local/bin/sunshine-live-nvidia cleanup || true
@@ -568,8 +658,14 @@ if [ "$SWAP" != none ]; then
 fi
 if [ "$BOOT" = uefi ]; then
   cat >> "$MNT/root/.sunshine-chroot.sh" <<'EOS'
-grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=SunshineOS --recheck || echo "NVRAM entry failed (continuing with removable path)"
-grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --recheck
+# an upgrade keeps the old EFI partition: do not replace the fallback loader of another system on it
+esp_fallback=0; /usr/local/bin/sunshine-esp-fallback /boot/efi || esp_fallback=$?
+[ "$esp_fallback" -le 1 ] || { echo "sunshine-esp-fallback could not run (status $esp_fallback)."; exit 1; }
+nvram=1; grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=SunshineOS --recheck || { nvram=; echo "NVRAM entry failed"; }
+if [ "$esp_fallback" = 0 ]; then
+  grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --recheck
+  /usr/local/bin/sunshine-esp-fallback --record /boot/efi || echo "WARNING: the fallback loader was not recorded"
+elif [ -z "$nvram" ]; then echo "No boot entry: EFI/BOOT/BOOTX64.EFI belongs to another system (SUNSHINE_REMOVABLE=1 replaces it)."; exit 1; fi
 EOS
 else
   echo "grub-install --target=i386-pc --recheck $DISK" >> "$MNT/root/.sunshine-chroot.sh"
@@ -588,14 +684,15 @@ fi
 SUN_SUCCESS_MSG=
 rm -f "$MNT/root/.sunshine-chroot.sh"
 # with the internet, the preinstalled packages come straight from their own sources (offline: at the first update)
-sun_run "Getting packages from their sources" /usr/local/bin/sunshine-sources-install "$MNT" || true
+[ "$CLOCK_BAD" = 1 ] ||
+  sun_run "Getting packages from their sources" /usr/local/bin/sunshine-sources-install "$MNT" || true
 flavor_install_args=(); [ "$FLAVOR_OFFLINE" = 0 ] || flavor_install_args+=(--offline)
 sun_run "Setting up the selected Sun and Moons" /usr/local/bin/sunshine-flavor-install "$MNT" "$FLAVOR" "$MOONS" "${flavor_install_args[@]}" ||
   die "The selected Sun or Moon could not be configured on the target disk (see $LOG). Free disk space, check internet access, and retry."
 
 # sanity checks before declaring success
 [ -f "$MNT/boot/grub/grub.cfg" ] && grep -q "$(blkid -s UUID -o value "$ROOT")" "$MNT/boot/grub/grub.cfg" || die "grub.cfg does not reference the root filesystem."
-[ -f "$MNT/boot/initramfs-linux.img" ] || die "initramfs missing."
+[ -s "$MNT/boot/initramfs-linux.img" ] || die "initramfs missing or empty."
 [ "$BOOT" = uefi ] && { [ -f "$MNT/boot/efi/EFI/BOOT/BOOTX64.EFI" ] || die "UEFI fallback loader missing."; }
 
 if [ -n "${SUNSHINE_POST_HOOK:-}" ]; then
@@ -603,10 +700,16 @@ if [ -n "${SUNSHINE_POST_HOOK:-}" ]; then
   $SUNSHINE_POST_HOOK "$MNT" || die "The follow-up steps failed."
 fi
 
+KEYRING_NOTE=
+if [ -e "$MNT/root/.sunshine-keyring-failed" ]; then
+  rm -f "$MNT/root/.sunshine-keyring-failed"
+  KEYRING_NOTE="The package keyring could not be built: before the first update run sudo sunshine-fix-pacman --reset-keys"
+  info "WARNING: $KEYRING_NOTE"; echo "WARNING: $KEYRING_NOTE" | tee -a "$LOG" >&2
+fi
 info "Done."
 # keep this log on the installed system (root only); a failure here must not fail a finished installation
 install -D -m600 "$LOG" "$MNT/var/log/sunshine/install.log" || true
 cleanup
 trap - EXIT
-[ "$AUTO" = 1 ] || dialog --title "$TITLE" --msgbox "Sunshine OS is installed.\n\nRemove the installation medium and reboot." 9 56
+[ "$AUTO" = 1 ] || dialog --title "$TITLE" --msgbox "Sunshine OS is installed.\n\nRemove the installation medium and reboot.${KEYRING_NOTE:+\n\n$KEYRING_NOTE}" 13 60
 echo "SUNSHINE_INSTALL_OK"

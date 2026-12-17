@@ -228,6 +228,11 @@ installed	встановлено
 is not a kernel package name this tool manages	не є назвою пакунка ядра, яким керує цей інструмент
 is not in any enabled repository (try: sunshine-update, or enable Chaotic-AUR for the CachyOS kernels)	немає в жодному з увімкнених сховищ (спробуйте sunshine-update або увімкніть Chaotic-AUR для ядер CachyOS)
 installation failed; nothing was changed in the boot menu	встановлення не вдалося; у меню завантаження нічого не змінено
+there is no driver module for this kernel in the enabled repositories	у ввімкнених сховищах немає модуля драйвера для цього ядра
+has no headers package, so its driver modules cannot be built	не має пакунка заголовків, тому модулі драйверів для нього не зібрати
+The prebuilt driver has no module for this kernel: pacman will ask to replace it with the DKMS driver. Answer y to both questions.	Готовий драйвер не має модуля для цього ядра: pacman запропонує замінити його драйвером DKMS. Відповідайте y на обидва запитання.
+was installed but has no NVIDIA module; do not start it (see: dkms status)	встановлено, але модуля NVIDIA для нього немає; не запускайте його (див.: dkms status)
+could not be removed (see the message above)	не вдалося видалити (див. повідомлення вище)
 is missing	відсутній
 installed; choose it in the boot menu, or make it the default with: sunshine-kernel default	встановлено; оберіть його в меню завантаження або зробіть типовим командою: sunshine-kernel default
 is not installed	не встановлено
@@ -423,3 +428,86 @@ The updater was updated: starting again with the new one	Засіб оновле
 The new version of the updater could not be downloaded: going on with the installed one.	Нову версію засобу оновлення не вдалося завантажити: іду далі зі встановленою.
 Configuration files waiting for review	Файли налаштувань, що чекають на перегляд
 Some configuration files were not reviewed; run sunshine-pacnew review later.	Деякі файли налаштувань не переглянуто; запустіть sunshine-pacnew review пізніше.
+Restart the computer to finish.	Перезавантажте комп’ютер, щоб завершити.
+The initramfs could not be rebuilt (run: sudo sunshine-boot-rebuild). Do not restart before that works.	Не вдалося перезібрати initramfs (виконайте: sudo sunshine-boot-rebuild). Не перезавантажуйте, доки це не вдасться.
+Nothing was updated: set the clock first, then update again.	Нічого не оновлено: спершу встановіть годинник, а потім оновіть ще раз.
+Signatures fail because the clock is wrong: no downloaded file was deleted. Set the clock, then update again.	Перевірка підписів не проходить через неправильний годинник: жоден завантажений файл не видалено. Встановіть годинник і оновіть ще раз.
+The clock could not be checked (no time synchronisation, nothing to compare with).	Годинник перевірити не вдалося (немає синхронізації часу й немає з чим порівняти).
+The clock of this computer is wrong: installed software is newer than today's date.	Годинник цього комп'ютера неправильний: встановлені програми новіші за сьогоднішню дату.
+The clock shows:	Годинник показує:
+Connect to the internet, or set the time yourself:	Підключіться до інтернету або встановіть час самостійно:
+The system disk may not have enough free space for this update. You can free some space first (sunshine-cleanup).	На системному диску може забракнути місця для цього оновлення. Можна спочатку звільнити місце (sunshine-cleanup).
+Update anyway?	Все одно оновити?
+Switch on time synchronisation and try to set the clock?	Увімкнути синхронізацію часу й спробувати виставити годинник?
+Free:	Вільно:
+Needed:	Потрібно:
+Services still using the old libraries	Служби, що досі використовують старі бібліотеки
+Restart these services now?	Перезапустити ці служби зараз?
+Some services could not be restarted; restart the computer when convenient.	Деякі служби не вдалося перезапустити; перезавантажте комп'ютер, коли буде зручно.
+services still using replaced libraries (restart them or the computer):	служби, що досі використовують замінені бібліотеки (перезапустіть їх або комп'ютер):
+restarted	перезапущено
+could not be restarted	не вдалося перезапустити
+restart the computer	перезавантажте комп'ютер
+could not refresh the mirror list: keeping the current list	не вдалося оновити список дзеркал: залишаю поточний список
+sunshine-mirrors is not installed yet (it is installed by this update and used next time): keeping the current list	sunshine-mirrors ще не встановлено (його буде встановлено цим оновленням, а використано наступного разу): залишаю поточний список
+could not refresh the mirror list (the current one is kept)	не вдалося оновити список дзеркал (поточний залишено)
+package keyring is usable	сховище ключів пакунків справне
+the keyring could not be recreated (see above; the old one was not changed)	не вдалося відновити сховище ключів (див. вище; старе не змінено)
+needed a lazy unmount of	знадобилося відкладене відмонтування
+check for processes still using it	перевірте, які процеси ще його використовують
+could not unmount	не вдалося відмонтувати
+LUKS mapping is still mounted	LUKS-пристрій досі змонтовано
+could not close LUKS mapping	не вдалося закрити LUKS-пристрій
+mounted	змонтовано
+but it is not the selected system (no /etc/os-release or /etc/fstab)	але це не вибрана система (немає /etc/os-release або /etc/fstab)
+cannot create mount point	не вдається створити точку монтування
+on	у
+sunshine-repo ensure failed	sunshine-repo ensure завершився з помилкою
+core packages are installed	основні пакунки встановлено
+missing	бракує
+reinstalled	перевстановлено
+could not reinstall (no network? see	не вдалося перевстановити (немає мережі? дивіться
+could not be restored	не вдалося відновити
+/boot has only	у /boot лише
+free: an initramfs would be written half-way. Remove an old kernel (sunshine-kernel remove) or enlarge /boot first.	вільно: initramfs записався б лише наполовину. Спочатку вилучіть старе ядро (sunshine-kernel remove) або збільште /boot.
+EFI partition UUID in fstab corrected to	UUID розділу EFI у fstab виправлено на
+old file kept as fstab.sunshine-old	старий файл збережено як fstab.sunshine-old
+grub-install (NVRAM) failed; see	grub-install (NVRAM) завершився з помилкою; дивіться
+EFI/BOOT/BOOTX64.EFI belongs to another system on this partition: left as it is.	EFI/BOOT/BOOTX64.EFI належить іншій системі на цьому розділі: залишено без змін.
+No boot entry was written. To replace that loader anyway run with	Запис завантаження не створено. Щоб усе ж замінити той завантажувач, запустіть із
+the fallback loader was not recorded	резервний завантажувач не було занотовано
+could not run, status	не вдалося запустити, код
+boot menu rebuilt and checked	меню завантаження перебудовано й перевірено
+sunshine-doctor found problems it could not repair (see above)	sunshine-doctor знайшов проблеми, які не зміг виправити (дивіться вище)
+file system is still mounted; unmount it before checking	файлову систему досі змонтовано; відмонтуйте її перед перевіркою
+file system is clean	файлова система чиста
+The file system has errors.	У файловій системі є помилки.
+Repair them now? (changes the disk) [y/N] 	Виправити зараз? (змінює диск) [y/N] 
+file system repaired	файлову систему виправлено
+file system errors left unrepaired (run again and confirm, or SUNSHINE_RESCUE_YES=1)	помилки файлової системи не виправлено (запустіть ще раз і підтвердьте або задайте SUNSHINE_RESCUE_YES=1)
+Password verification is disabled for this installation.	Перевірку пароля для цієї системи вимкнено.
+No password-enabled accounts were found on the installed system.	У встановленій системі не знайдено облікових записів із паролем.
+Select an account from the installed system. The password is checked against that system; the live session password is not used.	Виберіть обліковий запис встановленої системи. Пароль перевіряється за тією системою; пароль live-сеансу не використовується.
+Installed account: 	Обліковий запис: 
+That account was not found or has no password set.	Такий обліковий запис не знайдено або для нього не задано пароль.
+Password for	Пароль для
+The installed account password did not match.	Пароль облікового запису не збігається.
+Installed account verified	Обліковий запис підтверджено:
+Left mounted. To unmount: sunshine-rescue umount	Залишено змонтованим. Щоб відмонтувати: sunshine-rescue umount
+Passwordless recovery is currently enabled.	Зараз увімкнено відновлення без пароля.
+Recovery currently requires a password from the installed system.	Зараз для відновлення потрібен пароль із встановленої системи.
+Require an installed-system password (recommended)	Вимагати пароль встановленої системи (рекомендовано)
+Allow passwordless repair from physical console access	Дозволити відновлення без пароля за фізичного доступу до консолі
+Setting a new password never asks for the old one, with either choice, so a forgotten password can always be recovered.	Встановлення нового пароля за будь-якого вибору не питає старий, тож забутий пароль завжди можна відновити.
+Installed-system password verification is required.	Вимагатиметься пароль встановленої системи.
+Anyone with physical access can repair this system without its password. Continue? [y/N] 	Будь-хто з фізичним доступом зможе відновлювати цю систему без її пароля. Продовжити? [y/N] 
+Passwordless recovery enabled.	Відновлення без пароля увімкнено.
+The disk	Диск
+reports a hardware failure (SMART). Repairs can make a dying disk worse: copy your files first (the live session has ddrescue and rsync). To repair anyway: SUNSHINE_RESCUE_FORCE=1 sunshine-rescue repair	повідомляє про апаратну несправність (SMART). Ремонт може погіршити стан диска: спершу скопіюйте свої файли (у live-сеансі є ddrescue і rsync). Щоб усе ж ремонтувати: SUNSHINE_RESCUE_FORCE=1 sunshine-rescue repair
+log kept on the repaired system	журнал збережено у відновленій системі
+Change installed-system password requirement	Змінити вимогу пароля встановленої системи
+No regular user accounts were found on the selected system.	У вибраній системі не знайдено звичайних облікових записів.
+Accounts found on the installed system:	Облікові записи встановленої системи:
+Enter one of these names. The current password is not needed; this sets a new password.	Введіть одне з цих імен. Поточний пароль не потрібен; буде встановлено новий.
+Account name: 	Ім'я облікового запису: 
+kernel image rewritten	образ ядра перезаписано
