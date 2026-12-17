@@ -19,6 +19,13 @@ fx()   { fixed=$((fixed+1)); printf '  %s↺ fixed:%s %s\n' "$G" "$N" "$*"; }
 sec()  { [ "$Q" = 1 ] || printf '\n%s☀ %s%s\n' "$Y$B" "$(loc "$*")" "$N"; }
 # a question that removes something: only with --fix, only in a terminal, and no answer means no
 confirm() { [ $FIX = 1 ] && [ -t 0 ] && [ -t 1 ] || return 1; local a; read -r -t 60 -p "  $(loc "$1") [y/N] " a || a=n; [ "${a,,}" = y ]; }
+# The number of restore points that are kept has ONE source: the limit Snapper itself enforces (NUMBER_LIMIT, "10" or "5-10": the upper
+# value), because Snapper does the cleaning. /etc/sunshine/tools.conf snapshots_keep is only the answer when Snapper has none (Timeshift ...).
+restore_limit() {
+  local v; v=$(sed -n 's/^NUMBER_LIMIT="\{0,1\}\([0-9-]*\)"\{0,1\}$/\1/p' "${SUNSHINE_SNAPPER_CONF:-/etc/snapper/configs/root}" 2>/dev/null | tail -1)
+  v=${v##*-}
+  case "$v" in ''|*[!0-9]*) conf_num snapshots_keep 20 ;; *) echo "$v" ;; esac
+}
 conf_num() { local v; v=$(sed -n "s/^$1=//p" /etc/sunshine/tools.conf 2>/dev/null | tail -1); case "$v" in ''|*[!0-9]*) echo "$2";; *) echo "$v";; esac; }
 [ "$Q" = 1 ] || printf '%sSunshine OS doctor%s  %s(%s)%s\n' "$Y$B" "$N" "$D" "$( [ $FIX = 1 ] && echo 'check + repair' || echo 'check only; add --fix to repair')" "$N"
 
@@ -55,7 +62,7 @@ done
 for r in core extra; do grep -q "^\[$r\]" /etc/pacman.conf 2>/dev/null || bad "pacman.conf does not list the [$r] repository"; done
 if [ -n "${dbs_bad:-}" ]; then warn "package databases missing or damaged:$dbs_bad"; [ $FIX = 1 ] && pacman -Sy >/dev/null 2>&1 && fx "package databases downloaded again"; else ok "package databases are intact"; fi
 # a partial upgrade (pacman -Sy, then installing something, without -u) is the classic way to break Arch
-if [ -r /var/log/pacman.log ] && awk '/synchronizing package lists/{sync=1} /starting full system upgrade/{sync=0} /\[ALPM\] upgraded /{ if (sync) bad=1 } END{exit !bad}' /var/log/pacman.log; then
+if [ -r /var/log/pacman.log ] && awk '/synchronizing package lists/{sync=1} /starting full system upgrade|\[SUNSHINE\] (installation|update) finished/{sync=0; bad=0} /\[ALPM\] upgraded /{ if (sync) bad=1 } END{exit !bad}' /var/log/pacman.log; then
   warn "packages were installed after a database refresh without a full upgrade (partial upgrade): sunshine-update fixes it"; [ $FIX = 1 ] && echo "    $(loc "not repaired automatically (a full upgrade is big): run sunshine-update now")"
 else ok "no partial upgrade detected"; fi
 if [ $RESCUE = 0 ] && command -v zstd >/dev/null; then
@@ -105,6 +112,10 @@ fi
 if [ -s /var/lib/sunshine/hyprland-failed ]; then
   still=(); for p in $(cat /var/lib/sunshine/hyprland-failed); do pacman -Qq "$p" >/dev/null 2>&1 || still+=("$p"); done
   if [ ${#still[@]} -eq 0 ]; then ok "the earlier incomplete Hyprland install is complete now"; [ $FIX = 1 ] && rm -f /var/lib/sunshine/hyprland-failed
+  elif [ -s /var/lib/sunshine/install-notice ]; then
+    # the installer had no internet: expected on such an install, not a fault; --fix finishes it when online
+    warn "the Hyprland desktop was not installed (the installer had no internet): ${#still[@]} package(s) are waiting. $(cat /var/lib/sunshine/install-notice)"
+    if [ $FIX = 1 ] && [ $RESCUE = 0 ] && pacman -Sy --noconfirm --needed "${still[@]}" >/var/log/sunshine/hyprland-retry.log 2>&1; then rm -f /var/lib/sunshine/hyprland-failed /var/lib/sunshine/install-notice; fx "Hyprland packages installed"; fi
   else bad "the Hyprland desktop is incomplete: ${#still[@]} package(s) missing (${still[*]:0:6} ...)"
     if [ $FIX = 1 ] && [ $RESCUE = 0 ] && pacman -S --noconfirm --needed "${still[@]}" >/var/log/sunshine/hyprland-retry.log 2>&1; then rm -f /var/lib/sunshine/hyprland-failed; fx "Hyprland packages installed"; fi
   fi
@@ -183,6 +194,28 @@ if [ -d /sys/firmware/efi ]; then
     if [ $FIX = 1 ] && grep -qE '[[:space:]]/boot/efi[[:space:]]' /etc/fstab; then mount /boot/efi 2>/dev/null && mountpoint -q /boot/efi && fx "EFI partition mounted"; fi
   fi
 fi
+# btrfs: a subvolume that exists but is not mounted (the installer's fstab missed it) leaves /home an empty directory of @ and nobody can log in
+check_subvolume_mounts() {
+  [ "$(findmnt -no FSTYPE / 2>/dev/null)" = btrfs ] || return 0
+  local list pair mp sub missing=0 uuid
+  list=$(btrfs subvolume list / 2>/dev/null | awk '{print $NF}') || return 0
+  [ -n "$list" ] || return 0
+  for pair in /home:@home /root:@root /srv:@srv /var/cache:@cache /var/log:@log /var/tmp:@tmp; do
+    mp=${pair%%:*}; sub=${pair##*:}
+    grep -qx "$sub" <<<"$list" || continue
+    if findmnt -no OPTIONS --target "$mp" 2>/dev/null | grep -q "subvol=/$sub\b" && [ "$(findmnt -no TARGET --target "$mp" 2>/dev/null)" = "$mp" ]; then continue; fi
+    missing=1
+    bad "the subvolume $sub exists but $mp is not mounted from it (what is written there ends up in the system subvolume and is lost with a restore point)"
+    if [ $FIX = 1 ]; then
+      uuid=$(findmnt -no UUID / 2>/dev/null)
+      if [ -n "$uuid" ] && ! awk -v t="$mp" '$1 !~ /^#/ && $2 == t {f=1} END {exit !f}' /etc/fstab; then
+        printf 'UUID=%s %s btrfs subvol=/%s,defaults,noatime,compress=zstd 0 0\n' "$uuid" "$mp" "$sub" >> /etc/fstab && fx "$mp added to /etc/fstab: it is mounted from $sub after a restart"
+      fi
+    fi
+  done
+  [ $missing = 1 ] || ok "the btrfs subvolumes are mounted"
+}
+check_subvolume_mounts
 if findmnt --verify >/dev/null 2>&1; then ok "/etc/fstab consistent"; else warn "/etc/fstab has problems (run: findmnt --verify)"; fi
 fi
 
@@ -218,8 +251,9 @@ elif [ "${use:-0}" -ge 85 ]; then warn "root disk ${use}% full"; else ok "root d
 [ $RESCUE = 1 ] || [ $WSL = 1 ] || { [ "$(systemctl is-active NetworkManager 2>/dev/null)" = active ] && ok "network service running" || warn "NetworkManager is not running" ; }
 [ $RESCUE = 1 ] || [ $WSL = 1 ] || { [ -d "/usr/lib/modules/$(uname -r)" ] && ok "running kernel matches installed modules" || warn "kernel was updated: restart to use it" ; }
 
-# the hooks mkinitcpio really uses: the main file, then the drop-ins (the installers put HOOKS in mkinitcpio.conf.d/sunshine.conf)
-mk_hooks() { ( . /etc/mkinitcpio.conf; for f in /etc/mkinitcpio.conf.d/*.conf; do [ -f "$f" ] && . "$f"; done; echo "${HOOKS[*]}" ) 2>/dev/null; }
+# the hooks the initramfs is really built with: the presets (which every kernel update uses) pass -c /etc/mkinitcpio.conf, and an explicit
+# -c ignores /etc/mkinitcpio.conf.d, so a HOOKS line in a drop-in does not count
+mk_hooks() { ( . /etc/mkinitcpio.conf; echo "${HOOKS[*]}" ) 2>/dev/null; }
 
 if [ $LIVE = 0 ]; then
   # lessons from other distributions' health tools and AI reviews: things that leave a system "booting but unusable"
@@ -235,7 +269,11 @@ if [ $LIVE = 0 ]; then
   # an encrypted root needs the encrypt hook in the initramfs, or the system cannot ask for the passphrase
   if grep -qE 'cryptdevice=|rd.luks' /proc/cmdline || [ "$(findmnt -no SOURCE / | cut -c1-12)" = /dev/mapper/ ]; then
     if grep -qwE 'encrypt|sd-encrypt' <<<"$(mk_hooks)"; then ok "initramfs can unlock the encrypted disk"
-    else bad "the root is encrypted but mkinitcpio.conf has no encrypt hook: the next boot would stop at the passphrase"; fi
+    else bad "the root is encrypted but /etc/mkinitcpio.conf has no encrypt hook (a drop-in in mkinitcpio.conf.d does not count: the presets ignore it): the next boot would stop at the passphrase"
+      if [ $FIX = 1 ] && [ -r /usr/local/lib/sunshine/hooks.sh ]; then
+        ( . /usr/local/lib/sunshine/hooks.sh && sunshine_hooks / encrypt && { [ ! -e /crypto_keyfile.bin ] || sunshine_initramfs_files / /crypto_keyfile.bin; } ) && mkinitcpio -P >/tmp/sunshine-mkinitcpio.log 2>&1 && fx "encrypt hook added to /etc/mkinitcpio.conf and the initramfs rebuilt"
+      fi
+    fi
   fi
 fi
 
@@ -323,7 +361,7 @@ else
     fi
     # how many there are, which are old, and a way to remove them (the old-snapshot check of garuda-health, with the count)
     if [ $RESCUE = 0 ] && [ "${c:-0}" -gt 0 ]; then
-      keep=$(conf_num snapshots_keep 20)
+      keep=$(restore_limit)
       old=; command -v sunshine-snapper-tools >/dev/null && old=$(sunshine-snapper-tools find-old 2>/dev/null); nold=$(printf '%s' "$old" | grep -c .)
       booted=$(grep -o '/\.snapshots/[0-9]*/snapshot' /proc/cmdline 2>/dev/null | grep -o '[0-9]\+')
       if [ "$nold" -gt 0 ]; then
@@ -335,9 +373,11 @@ else
         else printf '  %s\n' "$(loc "run sunshine-doctor --fix to remove them (it asks first)")"; fi
       elif ! command -v sunshine-snapper-tools >/dev/null; then warn "sunshine-snapper-tools is missing: old restore points cannot be found (sudo pacman -S sunshine-snapper-tools)"
       else ok "no old restore points"; fi
-      if [ "$c" -gt "$keep" ]; then
+      if [ "$c" -gt "$keep" ] && systemctl is-enabled snapper-cleanup.timer >/dev/null 2>&1; then
+        ok "$c restore points: Snapper's daily cleanup trims them to $keep (the newest half hour is always kept)"
+      elif [ "$c" -gt "$keep" ]; then
         drop=$(snapper -c root list --columns number 2>/dev/null | awk '$1 ~ /^[0-9]+$/ && $1 > 0 {print $1}' | sort -n | head -n $((c - keep)) | grep -vx "${booted:-none}")
-        warn "$c restore points, more than the $keep that are kept (snapshots_keep in /etc/sunshine/tools.conf): every one makes the boot menu longer and takes disk space"
+        warn "$c restore points, more than the $keep that Snapper keeps (NUMBER_LIMIT) and its cleanup timer is off (sudo systemctl enable --now snapper-cleanup.timer): every one makes the boot menu longer and takes disk space"
         if [ -n "$drop" ] && confirm "Remove the $(printf '%s\n' "$drop" | grep -c .) oldest restore point(s)? Their data cannot be brought back."; then
           # shellcheck disable=SC2086
           snapper -c root delete $drop >/dev/null 2>&1 && fx "$(printf '%s\n' "$drop" | grep -c .) oldest restore point(s) removed" || bad "the restore points could not be removed (snapper -c root delete)"
