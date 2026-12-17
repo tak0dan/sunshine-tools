@@ -22,11 +22,11 @@
   },
   "usr/local/bin/sunshine-bootguard": {
    "mode": "755",
-   "sha256": "becf3ac0e686e27a8f4ebcb4a7817e70d2e4b5e5179a3c6c19a12aaa4d1a7c43"
+   "sha256": "34df34855320ed73dc2d3cb1254a2d069e5873021c31e8cc7c092ec1ea481d22"
   },
   "usr/local/bin/sunshine-calamares-bootguard": {
    "mode": "755",
-   "sha256": "83ff8e862a976cb7cd2801e4ddc3375b10e22bafa0f870a5f86afe8b2d775883"
+   "sha256": "0f82888694982227034f31f72291f421276658ad23786401c03b1ce961c246d0"
   },
   "usr/local/bin/sunshine-cleanup": {
    "mode": "755",
@@ -110,7 +110,7 @@
   },
   "usr/local/bin/sunshine-install": {
    "mode": "755",
-   "sha256": "4ea88218fc157a9ea00417cdb5a7ebe9e79669bb39afefa28a27db36dbcdb32e"
+   "sha256": "4f2b6bc8979d0f4b53ae1f431f37ba7737484f32f832248d39eee34546d532f0"
   },
   "usr/local/bin/sunshine-installer": {
    "mode": "755",
@@ -569,5 +569,5 @@
    "sha256": "1d8675f32567bd65e9bd3d3092f49c4a485f251deb6208c030c9d6b7dace50f5"
   }
  },
- "version": "2026.12.16.674"
+ "version": "2026.12.17.693"
 }
