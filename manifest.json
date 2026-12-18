@@ -22,7 +22,7 @@
   },
   "usr/local/bin/sunshine-bootguard": {
    "mode": "755",
-   "sha256": "39e5847f984a0975f11c4782ff90a32a11ccd5492455aefc7dc2c73bfd5274af"
+   "sha256": "ee63d7702eed98bde68c5e7b7a278d3c3f0baedd196fb33cd7440da5df61ed45"
   },
   "usr/local/bin/sunshine-calamares-bootguard": {
    "mode": "755",
@@ -54,7 +54,7 @@
   },
   "usr/local/bin/sunshine-doctor": {
    "mode": "755",
-   "sha256": "faaa83847d134543e2c1eca79963a52d9833eaf433f82ad103b3eed6770a2541"
+   "sha256": "ce340b11a4f4ccd3c2c1fce941a5a569ddb6889ccb81a2dca7f11744ac9ecddc"
   },
   "usr/local/bin/sunshine-drivers": {
    "mode": "755",
@@ -130,11 +130,11 @@
   },
   "usr/local/bin/sunshine-install": {
    "mode": "755",
-   "sha256": "fabb1f3878c34f4a5f264990341195eb1b57b0c405b77cd8c7c5776bf4a68de2"
+   "sha256": "bbe573e26e79706441b78028e24beabc77bed4df137b8f3c89c49f1f81f41a97"
   },
   "usr/local/bin/sunshine-install-tidy": {
    "mode": "755",
-   "sha256": "78e8ab34a695bf4a336d07021265890bac8cbdc5344dc16e3dbddded69545086"
+   "sha256": "d2787a4412de2a6ec61016b346247e2f63ff6c79e1e289331b950ba84bee53ea"
   },
   "usr/local/bin/sunshine-installer": {
    "mode": "755",
@@ -142,7 +142,7 @@
   },
   "usr/local/bin/sunshine-keep-install-log": {
    "mode": "755",
-   "sha256": "3fe3c6ca6928688ea66bd0ed57170a5f60bbd167fe70ae8698d3ec6c0459e47c"
+   "sha256": "e6a64da4a6abb97cbea30b4a04689a669c3a1f715039bb7570a145c54f1f2464"
   },
   "usr/local/bin/sunshine-kernel": {
    "mode": "755",
@@ -366,15 +366,19 @@
   },
   "usr/local/lib/sunshine/hooks.sh": {
    "mode": "644",
-   "sha256": "98f82d1daea12e145aa27913d658093a0a3f1e1bdd25bed9ee97dfab66882e96"
+   "sha256": "4b96a3cc196dcfef0081ffa3d9630a662d9017f758df92d78d3f35eccbb0dfd5"
   },
   "usr/local/lib/sunshine/i18n.py": {
    "mode": "644",
    "sha256": "786984ce3710fbb19e906e95add865873eec3403910a6af6d3a23c362997e552"
   },
+  "usr/local/lib/sunshine/initcpio-dropins.sh": {
+   "mode": "644",
+   "sha256": "f90acb31e722acf7ad9ac4daee9b3697515bcaa10813409cc99d34295a61ac39"
+  },
   "usr/local/lib/sunshine/nvidia.sh": {
    "mode": "644",
-   "sha256": "7b6dfc2f310aae06c1ed4e9edb4b83b8ecd47ff4eccb08bd8404158b60ae2eb3"
+   "sha256": "0f58389b5bf195440f3e2a154c569966bfc555bab27b9f8d76cc02a59ba1d427"
   },
   "usr/local/lib/sunshine/ui.sh": {
    "mode": "644",
@@ -625,5 +629,5 @@
    "sha256": "d571ba02b35e97619cb8fd16681aa7757ac3b387c50f94caea8bcc2ff13aea31"
   }
  },
- "version": "2026.12.17.775"
+ "version": "2026.12.18.782"
 }
