@@ -32,7 +32,9 @@ Rectangle {
     readonly property int cp: Math.max(1, Math.floor(Math.min(height * dpr * 0.62 / gridH, width * dpr * 0.5 / gridW)))
 
     // sunrise theme of the page: crest, hover, lit, lit, mid, mid, dim
-    readonly property var wordColors: ["#fff2b8", "#ffd25c", "#ffb12e", "#ffb12e", "#ff8a3a", "#ff8a3a", "#d9531e"]
+    // Default Sol palette; manually selectable Sun splash variants override these two properties.
+    property string splashTitle: "SUNSHINE OS"
+    property var wordColors: ["#fff2b8", "#ffd25c", "#ffb12e", "#ffb12e", "#ff8a3a", "#ff8a3a", "#d9531e"]
 
     function clamp01(x) { return Math.min(1, Math.max(0, x)) }
     function easeInOut(x) { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 }
@@ -56,7 +58,7 @@ Rectangle {
         var seen = {}, out = []
         for (var s = 0; s <= len * grow; s += 0.5) {
             var hw = 1.05 * (1 - s / len) + 0.3, f = s / len
-            var col = f < 0.35 ? "#ffb12e" : f < 0.7 ? "#ffd25c" : "#fff2b8"
+            var col = f < 0.35 ? root.wordColors[2] : f < 0.7 ? root.wordColors[1] : root.wordColors[0]
             for (var u = -hw; u <= hw; u += 0.5) {
                 var x = Math.floor(CX + dx * (r0 + off + s) + px * u), y = Math.floor(CY + dy * (r0 + off + s) + py * u), k = y * W + x
                 if (x < 0 || y < 0 || x >= W || y >= H || seen[k]) continue
@@ -153,17 +155,17 @@ Rectangle {
                 opacity: 0.7 * drawn
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0;  color: "#00ffb12e" }
-                    GradientStop { position: 0.14; color: "#ffb12e" }
-                    GradientStop { position: 0.86; color: "#ffb12e" }
-                    GradientStop { position: 1.0;  color: "#00ffb12e" }
+                    GradientStop { position: 0.0;  color: "#00" + root.wordColors[2].slice(1) }
+                    GradientStop { position: 0.14; color: root.wordColors[2] }
+                    GradientStop { position: 0.86; color: root.wordColors[2] }
+                    GradientStop { position: 1.0;  color: "#00" + root.wordColors[2].slice(1) }
                 }
             }
         }
 
         Item {          // "SUNSHINE OS" written into the strip
             id: word
-            readonly property string text: "SUNSHINE OS"
+            readonly property string text: root.splashTitle
             readonly property int columns: text.length * 6 - 1
             readonly property int pp: Math.max(3, Math.floor(root.gridW * root.cp * 0.94 / columns))    // physical px
             readonly property int szp: Math.max(2, Math.round(pp * 0.8))
@@ -181,7 +183,24 @@ Rectangle {
                     H: ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
                     I: ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"],
                     E: ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
-                    O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."]
+                    O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+                    A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+                    B: ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+                    C: [".####", "#....", "#....", "#....", "#....", "#....", ".####"],
+                    D: ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+                    F: ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
+                    G: [".####", "#....", "#....", "#.###", "#...#", "#...#", ".###."],
+                    J: ["..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."],
+                    K: ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
+                    L: ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+                    M: ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+                    P: ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+                    R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+                    T: ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+                    V: ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+                    W: ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"],
+                    Y: ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
+                    Z: ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"]
                 }
                 var list = []
                 for (var k = 0; k < text.length; k++) {
@@ -228,9 +247,9 @@ Rectangle {
             width: parent.width * Math.min(1, Math.max(0, root.stage / 6))
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "#e87932" }
-                GradientStop { position: 0.6; color: "#f5a442" }
-                GradientStop { position: 1.0; color: "#ffd27a" }
+                GradientStop { position: 0.0; color: root.wordColors[4] }
+                GradientStop { position: 0.6; color: root.wordColors[2] }
+                GradientStop { position: 1.0; color: root.wordColors[0] }
             }
             Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.InOutQuad } }
         }
