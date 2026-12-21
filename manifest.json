@@ -28,6 +28,10 @@
    "mode": "755",
    "sha256": "677ae0b8eedb7d08bb35ace4a20bb756e2812aa5566583bb1495b4b9d78b271d"
   },
+  "usr/local/bin/sunshine-calamares-dual-grub": {
+   "mode": "755",
+   "sha256": "67e4e368414e55d837c5cc37a8c96eb653bbb388c29334f14bf28c43b7cc0329"
+  },
   "usr/local/bin/sunshine-cleanup": {
    "mode": "755",
    "sha256": "c92d6630b617702ec2f00eb25622b8a85a910a058b15becfb5f9809cf08d2180"
@@ -82,7 +86,7 @@
   },
   "usr/local/bin/sunshine-fetch-eirwen-assets": {
    "mode": "755",
-   "sha256": "7ff00f0f6d97fc8c4f12900955149c0e8284c486a02d1dad103bac374e27a461"
+   "sha256": "816f587fe6455c914061f671578a72fc8bf21aecf11af7c3268b48ceb118fb35"
   },
   "usr/local/bin/sunshine-fix": {
    "mode": "755",
@@ -94,7 +98,7 @@
   },
   "usr/local/bin/sunshine-flavor-install": {
    "mode": "755",
-   "sha256": "ef9c9c33878580552cb0b9a3867f9056d8af9e49028207c40bd9f4d5df23b790"
+   "sha256": "4d5ddfa56777bdb27e11aeb5dd7d941f3c55acfcc272f55b9aa11a3047dc1c84"
   },
   "usr/local/bin/sunshine-game-run": {
    "mode": "755",
@@ -103,6 +107,10 @@
   "usr/local/bin/sunshine-gaming": {
    "mode": "755",
    "sha256": "d8f848f714c04216c8721f0a8139ee354765332096ef5894f06dd2dba0ff38b2"
+  },
+  "usr/local/bin/sunshine-grub-sync": {
+   "mode": "755",
+   "sha256": "1ccc3ea6c0d9768c705b05fcb85f325b267303698e720255693128dbe6908b0c"
   },
   "usr/local/bin/sunshine-health-scan": {
    "mode": "755",
@@ -130,7 +138,7 @@
   },
   "usr/local/bin/sunshine-install": {
    "mode": "755",
-   "sha256": "bbe573e26e79706441b78028e24beabc77bed4df137b8f3c89c49f1f81f41a97"
+   "sha256": "d64a933575f273ae9fdc521ac9a8b5a12547310442f702d8732deba414ebaf33"
   },
   "usr/local/bin/sunshine-install-tidy": {
    "mode": "755",
@@ -468,6 +476,10 @@
    "mode": "644",
    "sha256": "2e0e261c8ca76de1c1a158de29ecfa79a7f23369e3a8a16e8fe15f408f8619c2"
   },
+  "usr/share/libalpm/hooks/99-sunshine-dual-grub.hook": {
+   "mode": "644",
+   "sha256": "87b491a983b6e886393d0e8915a8148e1ad695892e4d3d085bd51447b1e1fea4"
+  },
   "usr/share/libalpm/hooks/99-sunshine-readonly-close.hook": {
    "mode": "644",
    "sha256": "f61e1b9eae28d30b392d23b21ac960263926f80791a911a8569cfa212d046236"
@@ -502,7 +514,7 @@
   },
   "usr/share/sunshine/catalogue.toml": {
    "mode": "644",
-   "sha256": "80950123f5c35e487e0fcff514a811520ff88d38cd45c5de62f17bad09cf55b1"
+   "sha256": "dc73617972d228630573c39ef8deddb9209cdfe5ca2da2e8eefa627f9e247ee9"
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
@@ -629,5 +641,5 @@
    "sha256": "d571ba02b35e97619cb8fd16681aa7757ac3b387c50f94caea8bcc2ff13aea31"
   }
  },
- "version": "2026.12.20.786"
+ "version": "2026.12.21.791"
 }
