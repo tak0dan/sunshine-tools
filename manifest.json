@@ -110,7 +110,7 @@
   },
   "usr/local/bin/sunshine-grub-sync": {
    "mode": "755",
-   "sha256": "1ccc3ea6c0d9768c705b05fcb85f325b267303698e720255693128dbe6908b0c"
+   "sha256": "554586abf9e793133f7b4c9f6b77f18bc67e09877325da0b39eb872dc9d39f45"
   },
   "usr/local/bin/sunshine-health-scan": {
    "mode": "755",
@@ -641,5 +641,5 @@
    "sha256": "d571ba02b35e97619cb8fd16681aa7757ac3b387c50f94caea8bcc2ff13aea31"
   }
  },
- "version": "2026.12.21.791"
+ "version": "2026.12.21.798"
 }
