@@ -198,7 +198,7 @@
   },
   "usr/local/bin/sunshine-plasma-setup": {
    "mode": "755",
-   "sha256": "8dd241b8e77e218f63bfaf3fe69165df7edc65eda93d2fd80a4a550873e2153e"
+   "sha256": "185dc3a8d3015a95e9fe1f91e2b121485f5d84af2bfbb3b436e08740cdfd90c4"
   },
   "usr/local/bin/sunshine-pods": {
    "mode": "755",
@@ -346,7 +346,7 @@
   },
   "usr/local/bin/sunshine-visuals": {
    "mode": "755",
-   "sha256": "0ddfe6a7f8d649d59e19dae6a481cacf33e6275ce3fddfc4dc5ed360a274c879"
+   "sha256": "6896a05bee00502cc31d1e043db80129e023b19402959665880152337fd07d17"
   },
   "usr/local/bin/sunshine-visuals-gui": {
    "mode": "755",
@@ -641,5 +641,5 @@
    "sha256": "d571ba02b35e97619cb8fd16681aa7757ac3b387c50f94caea8bcc2ff13aea31"
   }
  },
- "version": "2026.12.21.798"
+ "version": "2026.12.21.801"
 }
