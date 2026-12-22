@@ -98,7 +98,7 @@
   },
   "usr/local/bin/sunshine-flavor-install": {
    "mode": "755",
-   "sha256": "4d5ddfa56777bdb27e11aeb5dd7d941f3c55acfcc272f55b9aa11a3047dc1c84"
+   "sha256": "c5bd3595f5188a6c3fdf5e03d5985a6d2c12f357ce2c62a0d85102336688926d"
   },
   "usr/local/bin/sunshine-game-run": {
    "mode": "755",
@@ -514,7 +514,7 @@
   },
   "usr/share/sunshine/catalogue.toml": {
    "mode": "644",
-   "sha256": "dc73617972d228630573c39ef8deddb9209cdfe5ca2da2e8eefa627f9e247ee9"
+   "sha256": "486858220f021a3fa20a9c02347ce59db0768a9d763df5e80364aba43b4199a3"
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
@@ -641,5 +641,5 @@
    "sha256": "d571ba02b35e97619cb8fd16681aa7757ac3b387c50f94caea8bcc2ff13aea31"
   }
  },
- "version": "2026.12.22.815"
+ "version": "2026.12.22.822"
 }
