@@ -50,7 +50,7 @@ Identity could not be restored
      Actual (el logotipo que usa el usuario)
      Sun (logotipo actual del proyecto)
      SunshineOS (logotipo ASCII predeterminado de SunshineOS_Sol)
-     Suns (abre un submenú con presets para los soles)
+     Suns (abre un submenú con presets para los Suns)
 
 3. ¿Instalar fondos de pantalla adicionales? <-- Descarga el repositorio sunshineos-wallpapers en el directorio de fondos predeterminado
 4. ¿Activar la generación de colores con wallust?

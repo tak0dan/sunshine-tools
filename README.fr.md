@@ -50,7 +50,7 @@ Identity could not be restored
      Actuel (le logo utilisé par l'utilisateur)
      Sun (logo actuel du projet)
      SunshineOS (logo ASCII par défaut de SunshineOS_Sol)
-     Suns (ouvre un sous-menu avec des préréglages pour les soleils)
+     Suns (ouvre un sous-menu avec des préréglages pour les Suns)
 
 3. Installer des fonds d'écran supplémentaires ? <-- Récupère le dépôt sunshineos-wallpapers dans le répertoire de fonds d'écran par défaut
 4. Activer la génération de couleurs wallust ?
