@@ -4,7 +4,18 @@ set -uo pipefail
 SELF=$0; SELF_HASH=$(sha256sum < "$0" 2>/dev/null); SUN_ARGS=("$@")   # the running copy, to notice when it was replaced below
 # shellcheck disable=SC2034 # fallback colour names mirror ui.sh even when some are unused here
 [ -r /usr/local/lib/sunshine/ui.sh ] && . /usr/local/lib/sunshine/ui.sh || { B=; Y=; G=; R=; N=; say() { echo "* $*"; }; ok() { echo "+ $*"; }; bad() { echo "x $*"; }; loc() { printf '%s' "$*"; }; sun_wait() { local o=$2; shift 2; "$@" >"$o" 2>&1; }; t() { printf '%s' "${2:-$1}"; }; cozy_done() { :; }; sun_success_anim() { :; }; sun_exec_priv() { if [ "$(id -u)" -eq 0 ]; then exec "$@"; fi; if [ -t 0 ] && [ -t 1 ]; then exec sudo "$@"; fi; exec pkexec "$@"; }; sun_conf() { printf '%s' "$2"; }; sun_online() { curl -fsI --max-time 6 https://archlinux.org >/dev/null 2>&1; }; sun_net_explain() { echo "No internet connection. Connect to Wi-Fi or a cable and try again."; }; SUN_NIGHT=0; SUN_NET_METHOD=; }
-finish() { echo; [ -n "${SUNSHINE_UPDATE_HERE:-}" ] || read -rp "Press Enter to close this window." _; exit "${1:-0}"; }   # run from a terminal (SUNSHINE_UPDATE_HERE): no window to close
+finish() { echo; [ -n "${SUNSHINE_UPDATE_HERE:-}" ] || [ -n "${SUNSHINE_GUIDED:-}" ] || read -rp "Press Enter to close this window." _; exit "${1:-0}"; }
+# --- guided mode: the update window and the notification run this with SUNSHINE_GUIDED=1 (no question is ever asked: a blocker stops the run
+# and is told) and SUNSHINE_PROGRESS_FILE, a file of the user that gets one line per STEP (a heading), ISSUE (a failure) and RESULT (exit code).
+GUIDED=${SUNSHINE_GUIDED:-}; PROGRESS=${SUNSHINE_PROGRESS_FILE:-}
+progress() { [ -n "$PROGRESS" ] && [ -f "$PROGRESS" ] && [ ! -L "$PROGRESS" ] && printf '%s\t%s\n' "$1" "$2" >> "$PROGRESS"; return 0; }
+if [ -n "$PROGRESS" ]; then
+  eval "_ui_$(declare -f say)"; eval "_ui_$(declare -f bad)"
+  say() { progress STEP "$(loc "$*")"; _ui_say "$@"; }
+  bad() { progress ISSUE "$(loc "$*")"; _ui_bad "$@"; }
+  trap 'progress RESULT "$?"' EXIT
+fi
+# --- end of guided mode   # run from a terminal (SUNSHINE_UPDATE_HERE): no window to close
 
 # Packages the update had to leave out (broken dependencies), with the reason; listed at the very end, kept in a log.
 SKIP_ARGS=(); SKIPPED_PKG=(); SKIPPED_WHY=()
@@ -265,6 +276,7 @@ if [ -d /run/archiso ] && [ -z "${SUNSHINE_IN_RESCUE:-}" ]; then
   printf '\n%sThis is the live session.%s Updates here live in memory and are gone after a restart; to update for good, install Sunshine OS first.\n' "$Y$B" "$N"
   [ -n "$kpkg" ] && printf '  The running kernel (%s) is kept: upgrading it here would remove the drivers of the kernel that is running.\n' "$kpkg"
   # the script runs again under systemd-inhibit (below): ask and sync the tools only the first time
+  [ -z "$GUIDED" ] || [ -n "${SUN_INHIBITED:-}" ] || { bad "Nothing was updated: this is the live session."; finish 0; }
   [ -n "${SUN_INHIBITED:-}" ] || { read -rp "Update the live session anyway? [y/N] " a; [ "${a,,}" = y ] || finish 0; }
 fi
 
@@ -351,7 +363,19 @@ if command -v sunshine-preflight >/dev/null && [ -z "${SUNSHINE_SKIP_PREFLIGHT:-
   if [ "$prc" = 2 ] && overrule_blockers; then prc=0; fi
   if [ "$prc" = 2 ]; then bad "The update is not started: fix the blocker above (or run with SUNSHINE_SKIP_PREFLIGHT=1 if you know better)."; finish 1; fi
 fi
+# The doctor looks first (high and critical findings only; a critical one, for example a broken package manager, stops the update before it makes things worse)
+if command -v sunshine-doctor >/dev/null && [ -z "${SUNSHINE_SKIP_DOCTOR:-}" ] && [ -z "${SUN_SELF_UPDATED:-}" ] && [ -z "${SUNSHINE_IN_RESCUE:-}" ] && [ ! -d /run/archiso ]; then
+  say "Health check before the update"
+  doctor_out=$(sunshine-doctor --before-update 2>/dev/null); doctor_rc=$?
+  [ -z "$doctor_out" ] || printf '%s\n' "$doctor_out" | sed 's/^/  /'
+  if [ "$doctor_rc" = 3 ]; then bad "The update is not started: a critical problem was found (above). Look at it with sudo sunshine-doctor, then repair it (or SUNSHINE_SKIP_DOCTOR=1 to go on at your own risk)."; offer_report; finish 1; fi
+fi
 self_update
+# Known breakage is repaired before pacman touches anything (signed files from the tools release; none ship by default)
+if command -v sunshine-interventions >/dev/null; then
+  say "Known fixes before the update"
+  sunshine-interventions run || { bad "The update is not started: a known fix failed (see above). Nothing else was changed."; offer_report; finish 1; }
+fi
 
 # --- pre-update checks (functions: each does one thing; the feed and the update list are fetched once) ---
 arch_news() {   # prints the latest headlines; stops the update (finish) if a recent item says manual intervention is needed
@@ -371,6 +395,7 @@ for it in re.findall(r"<item>(.*?)</item>",x,re.S)[:4]:
     if age<=21 and re.search(r"intervention|manual|requires? (manual|action)|before (you )?upgrad",t.group(1)+(b.group(1) if b else ""),re.I): print(t.group(1))' 2>/dev/null)
   if [ -n "$news" ]; then
     printf '\n%sArch Linux announced a change that may need your action before updating:%s\n  %s\n  https://archlinux.org/news/\n' "$Y$B" "$N" "$news"
+    [ -z "$GUIDED" ] || { bad "Nothing was updated: read the Arch Linux news above first, then run sunshine-update in a terminal."; finish 3; }
     read -rp "Have you read it and want to continue anyway? [y/N] " a; [ "${a,,}" = y ] || finish 0
   fi
 }
@@ -423,7 +448,18 @@ run_update() {
   DEP_RETRY=0
   space_ok "${HOLD_ARGS[@]}" "${SKIP_ARGS[@]}" || return 1   # sized to this transaction, the databases are synced
   mkdir -p /var/log/sunshine; log=$(mktemp)
-  cmd=(pacman -Su "${HOLD_ARGS[@]}" "${SKIP_ARGS[@]}")
+  # conflicts the signed table knows are answered here (pacman removes the old package itself); an unknown one is never answered for the user
+  local -a ask=(); local answer crc
+  if command -v sunshine-conflicts >/dev/null; then
+    answer=$(sunshine-conflicts "${HOLD_ARGS[@]}" "${SKIP_ARGS[@]}"); crc=$?
+    case $crc in
+      10) read -ra ask <<< "$answer"; ok "$(loc "Known package replacements are answered automatically")" ;;
+      11) bad "$(loc "These packages conflict and Sunshine does not know the answer:")"; printf '  %s\n' "$answer" | sed 's/ and / <-> /'
+          if ! have_tty; then bad "$(loc "The update is stopped. Report it with: sunshine-support --forum")"; rm -f "$log"; return 1; fi
+          echo "$(loc "pacman will ask you; if unsure, answer No and report it.")" ;;
+    esac
+  fi
+  cmd=(pacman -Su "${HOLD_ARGS[@]}" "${SKIP_ARGS[@]}" "${ask[@]}")
   printf -v clean_cmd '%q ' "${cmd[@]}"
   LANG=C script -qefc "$clean_cmd" "$log"; rc=$?
   cat "$log" >> /var/log/sunshine/update.log
@@ -489,7 +525,7 @@ run_update() {
     *) rm -f "$log"; return 1 ;;
   esac
   rm -f "$log"; local log2; log2=$(mktemp)
-  cmd=(pacman -Su "${HOLD_ARGS[@]}" "${SKIP_ARGS[@]}" "${extra[@]}")
+  cmd=(pacman -Su "${HOLD_ARGS[@]}" "${SKIP_ARGS[@]}" "${ask[@]}" "${extra[@]}")
   printf -v clean_cmd '%q ' "${cmd[@]}"
   LANG=C script -qefc "$clean_cmd" "$log2"; rc=$?
   cat "$log2" >> /var/log/sunshine/update.log; rm -f "$log2"
@@ -572,6 +608,8 @@ say "Tidying up"
 command -v paccache >/dev/null && paccache -rqk2 && ok "Old package cache cleaned"
 orph=$(pacman -Qdtq 2>/dev/null || true)
 [ -n "$orph" ] && echo "Unused packages (you can remove later): $(echo $orph | wc -w)"
+# fastfetch without the sunshine-fastfetch add-on: only the SunshineOS logo as its default, before any config merge
+if [ -x /usr/local/bin/sunshine-fastfetch-default ] && [ ! -d /run/archiso ]; then /usr/local/bin/sunshine-fastfetch-default </dev/null || true; fi
 [ -x /usr/local/bin/sunshine-pacnew ] && /usr/local/bin/sunshine-pacnew auto 2>/dev/null | sed 's/^/  /'
 pn=$(find /etc -name '*.pacnew' 2>/dev/null | head -5)
 [ -n "$pn" ] && { echo "$(loc "Config updates waiting for review (*.pacnew):")"; echo "$pn"; }
@@ -603,7 +641,8 @@ say "Health check"
 mark_update_finished
 [ -n "${REAL_USER:-}" ] && { sudo -u "$REAL_USER" /usr/local/bin/sunshine-update-check seen; sudo -u "$REAL_USER" /usr/local/bin/sunshine-update-check --quiet; } >/dev/null 2>&1
 if [ "$SUN_NIGHT" = 1 ]; then ok "$(t all_done_night "All done for tonight")"; else ok "$(t all_done "All done")"; fi
-[ -x /usr/local/bin/sunshine-diagnose ] && [ -n "${REAL_USER:-}" ] && sudo -u "$REAL_USER" /usr/local/bin/sunshine-diagnose --after-update >/dev/null 2>&1 &
+# no controlling terminal: anything in the diagnosis that tries sudo must fail, never prompt over the questions below
+[ -x /usr/local/bin/sunshine-diagnose ] && [ -n "${REAL_USER:-}" ] && setsid -f sudo -u "$REAL_USER" /usr/local/bin/sunshine-diagnose --after-update </dev/null >/dev/null 2>&1
 [ "$(sun_conf visuals_on_update off 2>/dev/null)" = on ] && [ -n "${REAL_USER:-}" ] && sudo -u "$REAL_USER" /usr/local/bin/sunshine-restore-visuals >/dev/null 2>&1
 # Config files waiting for a decision are asked about here, before the update says it is done (only with a person at the terminal).
 if [ -t 0 ] && [ -x /usr/local/bin/sunshine-pacnew ] && [ -n "$(find /etc -xdev -name '*.pacnew' -print -quit 2>/dev/null)" ]; then
