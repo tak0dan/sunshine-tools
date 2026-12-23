@@ -18,7 +18,7 @@
   },
   "usr/local/bin/sunshine-backup": {
    "mode": "755",
-   "sha256": "86422b0ddb4e505e38726ef8d5837bb0a3ed02a1ca8e54a0c92b12c5a6eeb82e"
+   "sha256": "822a90737b391f8f10fc1daf83d1b891ed2ac1a426bc0f8bdbbbcf5403775219"
   },
   "usr/local/bin/sunshine-boot-repair": {
    "mode": "755",
@@ -46,7 +46,7 @@
   },
   "usr/local/bin/sunshine-conflicts": {
    "mode": "755",
-   "sha256": "65c7ba02bf6b2804b820f68c360d607ddc8cf96bf3747f5406abd6d37639e2b7"
+   "sha256": "ecee6b70ec2a38c05c5b33dba5eaaf494a034d63ff4e8988160a051c22e8103e"
   },
   "usr/local/bin/sunshine-crypt-setup": {
    "mode": "755",
@@ -54,7 +54,7 @@
   },
   "usr/local/bin/sunshine-desktops": {
    "mode": "755",
-   "sha256": "013ee9a869c3fee10e127c5f3e23e566298820034b2925fc27f518e607f8d3a7"
+   "sha256": "4f0ba560eeaf957edee1d75298d446bb0370511741796cc0d72d133b3445eedf"
   },
   "usr/local/bin/sunshine-detect-location": {
    "mode": "755",
@@ -66,19 +66,19 @@
   },
   "usr/local/bin/sunshine-doctor": {
    "mode": "755",
-   "sha256": "bbd1f3aba501d98d5eb857f9ae712a56558c6de322396406532cc2f0253bce42"
+   "sha256": "307d65b38bd8381a07ae0355b224d7717f858b542c606d09f9303d65aa8637c7"
   },
   "usr/local/bin/sunshine-downgrade": {
    "mode": "755",
-   "sha256": "d738e13c77b383b6bfd7518016ed1e2ea48e3919da086370dc9981c90fab1b87"
+   "sha256": "ecdece1199c3751e4efe0f236b622e8647fe695af8e2c97a0a4ca8b0063d06a8"
   },
   "usr/local/bin/sunshine-drivers": {
    "mode": "755",
-   "sha256": "03f118ab6f34f3dd11162c722be6b1b865546fc7b20fcea9ad1f16c0d5bc9b4f"
+   "sha256": "0a20518b2a60afe12f04928917d60a513b938c81a017115e45b83f0c9b757741"
   },
   "usr/local/bin/sunshine-eirwen-install": {
    "mode": "755",
-   "sha256": "e9b21514c09317ae22d096501f1dacc41810e633c058680c8d685ac85f325074"
+   "sha256": "5525e10cf5c8dd0bec81cd50a2cfd70a171282c74e5716dbb20d26755f5989de"
   },
   "usr/local/bin/sunshine-eirwen-preflight": {
    "mode": "755",
@@ -94,7 +94,7 @@
   },
   "usr/local/bin/sunshine-factory-reset": {
    "mode": "755",
-   "sha256": "89c65da543281231c7777cc6212b98a5e4e7adfd68fdcef65987d3d1796a9e07"
+   "sha256": "a3159e76f69ee376a55d9e28a77e3f94d24d9286e9115176b5925e36603d2202"
   },
   "usr/local/bin/sunshine-fastfetch-default": {
    "mode": "755",
@@ -110,11 +110,11 @@
   },
   "usr/local/bin/sunshine-fix": {
    "mode": "755",
-   "sha256": "ef4110f9e70ac7a1320ded3783915b88548aad0db1b36079cf5027cc428006f4"
+   "sha256": "4c20aded00ec30df74ace8c000bb244f7c52274e4c1252cb7c04865980ce7255"
   },
   "usr/local/bin/sunshine-fix-pacman": {
    "mode": "755",
-   "sha256": "356c46fefcc6fcb16956ac3b9b43e075fcee0f1fa6af6c0b6159c2bc6290d9a6"
+   "sha256": "91f419289fc8e14c5a38062093d871eed84c2da69ef0a895adbfe69b454cece0"
   },
   "usr/local/bin/sunshine-flavor-install": {
    "mode": "755",
@@ -126,7 +126,7 @@
   },
   "usr/local/bin/sunshine-gaming": {
    "mode": "755",
-   "sha256": "d8f848f714c04216c8721f0a8139ee354765332096ef5894f06dd2dba0ff38b2"
+   "sha256": "5fb75612e01d6823283fb9eb753c703f4276beb287a52a99802594e751560c76"
   },
   "usr/local/bin/sunshine-grub-sync": {
    "mode": "755",
@@ -134,7 +134,7 @@
   },
   "usr/local/bin/sunshine-health-scan": {
    "mode": "755",
-   "sha256": "2397d6a382398db678df8947617871d342cfbf1ee578bbb7abc8f478cf1ca9a4"
+   "sha256": "8d846d6b3fcb216e112e7bb56be6a35d586bc99b726b7041ea6613518bae0e57"
   },
   "usr/local/bin/sunshine-hold-explicit": {
    "mode": "755",
@@ -170,7 +170,7 @@
   },
   "usr/local/bin/sunshine-interventions": {
    "mode": "755",
-   "sha256": "202b1bd5645a4db68a16eaa2119992cb691431ef7419670b29cde6bbcc0473a8"
+   "sha256": "a6e31528e2eb33b008b0f539c29189d5af7de9bae43c1131ab39187b62361bb7"
   },
   "usr/local/bin/sunshine-keep-install-log": {
    "mode": "755",
@@ -178,7 +178,7 @@
   },
   "usr/local/bin/sunshine-kernel": {
    "mode": "755",
-   "sha256": "e522b67ca87e73aacb73cd1b2c9362d0faea3ac813be9c3e930d10f33622b720"
+   "sha256": "a9ca50d7980f9198ebbd8ecbeec72da29f1a4634cb53f3e033b3897dcfd6814d"
   },
   "usr/local/bin/sunshine-keyring-ensure": {
    "mode": "755",
@@ -198,7 +198,7 @@
   },
   "usr/local/bin/sunshine-midra-install": {
    "mode": "755",
-   "sha256": "ce1a00e2f13ecf3ff53418c3d5b59cbdf05222a9bee249ebdf1df2e6ba8b54d0"
+   "sha256": "b2f76caf614465da3be200939cf1d6275d0c448f0be10250d2496e623d691a46"
   },
   "usr/local/bin/sunshine-midra-preflight": {
    "mode": "755",
@@ -230,11 +230,11 @@
   },
   "usr/local/bin/sunshine-pacnew": {
    "mode": "755",
-   "sha256": "943ae602567a99baf0168129936dec8cef6def7d94bff8ad3b2ac071872d1959"
+   "sha256": "e3f658a8834d7c32c83dd2bcb1081c1b54262a43afc2f35f633835edbdbcf564"
   },
   "usr/local/bin/sunshine-performance": {
    "mode": "755",
-   "sha256": "610f0a07569c8b1646bfac88518b23c42df94a8272070d599dc2a74fced65dd8"
+   "sha256": "59a666167e20ff136d6edddbcc0858316f7390b7c1ecb897804e4f44b50e6487"
   },
   "usr/local/bin/sunshine-pet": {
    "mode": "755",
@@ -254,7 +254,7 @@
   },
   "usr/local/bin/sunshine-priorus-preflight": {
    "mode": "755",
-   "sha256": "c9cbc654304c5c867e2cce5f595cec6c563a559fa91cc247999aa272cfc9cfb0"
+   "sha256": "42ff3ebad4b70cd2267c2d462bb0f403942cbb5d27ebbae725afe2fe1eb7db7c"
   },
   "usr/local/bin/sunshine-prompt": {
    "mode": "755",
@@ -262,7 +262,7 @@
   },
   "usr/local/bin/sunshine-readonly": {
    "mode": "755",
-   "sha256": "cf84208dc3c2b9e48eb68120423b20af5129fb0123f682811d01b401adddde7e"
+   "sha256": "a2383ff02260e972ab695dea4cdfe45ef77e7dfffc9f152537900689d97042e8"
   },
   "usr/local/bin/sunshine-reboot-recommended": {
    "mode": "755",
@@ -286,23 +286,23 @@
   },
   "usr/local/bin/sunshine-rescue": {
    "mode": "755",
-   "sha256": "0cf3c6ce22f8dfbd2f338d2732ed7911b03661f876e9cb3678799164a00b0a7c"
+   "sha256": "882ad59270233ec8bb442c2615db9c83c7ce7f696345f84c3c45689d2979f386"
   },
   "usr/local/bin/sunshine-rescue-boot": {
    "mode": "755",
-   "sha256": "729f92914505aa770af7d9029b6a792a4b702ac1218ce93ae2e1e039b92bbb00"
+   "sha256": "74c02bb5f49f885bfe33c74832a09eb87e0f1819d6a65c17d510317851cbb72d"
   },
   "usr/local/bin/sunshine-reset-plasma": {
    "mode": "755",
-   "sha256": "d35dc9e3ef2f00894a59f574c7a70ef2a87dd57d1de9bd04575b781a5f3213b7"
+   "sha256": "2dcd6480eee35996cc8164469a6e98a5c9edd7395edae5a22b362885f1cc1fe5"
   },
   "usr/local/bin/sunshine-restore-visuals": {
    "mode": "755",
-   "sha256": "821154a8eb8e109c7871cc0f773da05be639f0819131f1ba01bb61d8a59f1834"
+   "sha256": "bd3df785a760d4092c81cff565ddd042220d13b4d29ef109f58b27df4b7863ed"
   },
   "usr/local/bin/sunshine-sanity": {
    "mode": "755",
-   "sha256": "04a4cd68317c3d47544022d3e88aaba59fd79f82b3416e294ea0ab1676e275d9"
+   "sha256": "fa7dce808e11793e88c9101c400c38b8b0bbb8edcb7e4874798553144dec696c"
   },
   "usr/local/bin/sunshine-sddm-theme": {
    "mode": "755",
@@ -310,7 +310,7 @@
   },
   "usr/local/bin/sunshine-secureboot": {
    "mode": "755",
-   "sha256": "0a64ee129d1bf28aa3c5d1c7ea21ad50883e7722280bb2eb274b8455efa27fa2"
+   "sha256": "64c8a9d8271bb1c6605d346cfd797f5c01e52dfd3e3e9b04f53962387abb23c2"
   },
   "usr/local/bin/sunshine-services": {
    "mode": "755",
@@ -378,7 +378,7 @@
   },
   "usr/local/bin/sunshine-toolsync": {
    "mode": "755",
-   "sha256": "3c6de861f9d330d32887d9922072ebe9be33b9398aea9fc4b0aa11a99dddbd39"
+   "sha256": "3f5a8a2ff323f37c1bf4dda801a61c91ab686604d413977c49387cc1c47c0afa"
   },
   "usr/local/bin/sunshine-trust-repair": {
    "mode": "755",
@@ -394,19 +394,19 @@
   },
   "usr/local/bin/sunshine-update-gui": {
    "mode": "755",
-   "sha256": "b7e9254fe95fba709ac3ff5443f05cdbca07e2a481e6485a8a514f3085cf9e6f"
+   "sha256": "f08650fb72e30b810ef7dfc03e20a940d4d25e54d8b7154c9dca1fcd2cdcacd0"
   },
   "usr/local/bin/sunshine-update-notifier": {
    "mode": "755",
-   "sha256": "4253fbde80472600588881e3f630fb8e24a9da6a87816db43da39a9ab349530f"
+   "sha256": "2b26e9d4a65625796d3caeae8f5aa1448e78e20a4db03205b3d1c036e5b26604"
   },
   "usr/local/bin/sunshine-update-notify": {
    "mode": "755",
-   "sha256": "a6266434c94d93c3393e1d9640c04a5c547cbc90747f005c838363ac984080db"
+   "sha256": "a8a49570341b2cc66f1c012b469b4e332a5ae9696c595437d73c94aeb8cb0c1c"
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "055c06402d2d771770879e8a0822a2eb5cd5779a8b8e9b2e841b90f7ddce549a"
+   "sha256": "c5e5b81b94bc404ab6ba20aa8fedb9db70d27a07ae54b19f406e0097d7bd6b94"
   },
   "usr/local/bin/sunshine-update-space": {
    "mode": "755",
@@ -432,6 +432,10 @@
    "mode": "755",
    "sha256": "bd5b7a971483e0268e08102231095d86eb8c826754b26784dff4ba890a126a85"
   },
+  "usr/local/lib/sunshine/common.sh": {
+   "mode": "644",
+   "sha256": "ed1d7629e61efdf403d35a3be2bce86711979a8c498fcfa1e984b002e0c5272d"
+  },
   "usr/local/lib/sunshine/eirwen-nix-channel.sh": {
    "mode": "644",
    "sha256": "74b33f5d6a1265ad90b1556871458b7e9f85d3e4579138af9a324469e4faacbe"
@@ -454,11 +458,11 @@
   },
   "usr/local/lib/sunshine/midra-chroot.sh": {
    "mode": "755",
-   "sha256": "39a260183478036293e2ae11cd26d51598a4bd14a6edc7bef51c9ba06793502e"
+   "sha256": "b5e5f77fe806323ad5b61f66c932104c25bc58c1fc658447b94711248731daf5"
   },
   "usr/local/lib/sunshine/midra-lib.sh": {
    "mode": "755",
-   "sha256": "135ecc6b5b213f3fa13906137aabe4e66141e6cc608493d430e369124e49c1de"
+   "sha256": "bf1a44ff661afaf1ea86f254ca13ccfd2b4d007c95b043fa3660dcb318227bd3"
   },
   "usr/local/lib/sunshine/midra-update.sh": {
    "mode": "755",
@@ -470,7 +474,11 @@
   },
   "usr/local/lib/sunshine/sunshine_news.py": {
    "mode": "644",
-   "sha256": "96368f3176feaefad04e46666ec0be1496bc4d008ac4a5a33cb6deef3938abf4"
+   "sha256": "1d0f1db3f00b178164cbac5fac680d697d19b461ab3e21aa5f925784ec7c5acb"
+  },
+  "usr/local/lib/sunshine/sunshine_notices.py": {
+   "mode": "644",
+   "sha256": "d80e0218fe51a415cc40cbd0aec954f039d92e6b3ea8b5f33d6957731d76c0a1"
   },
   "usr/local/lib/sunshine/ui.sh": {
    "mode": "644",
@@ -538,7 +546,7 @@
   },
   "usr/share/libalpm/hooks/92-sunshine-reboot-recommended.hook": {
    "mode": "644",
-   "sha256": "86176c6630459f4a6f2b7b565db335a56d124d281cb46f00778f47132c5acfc6"
+   "sha256": "12a9ac9b06030228940658f9a2e8855f3b45c20ebe0ef785bfcae1469f626c16"
   },
   "usr/share/libalpm/hooks/93-sunshine-nvidia-initramfs.hook": {
    "mode": "644",
@@ -567,6 +575,10 @@
   "usr/share/libalpm/hooks/98-sunshine-state.hook": {
    "mode": "644",
    "sha256": "ff56df6dc8451e83751cb615d1e99063a8685f05f198cadb13c164212b3c56f4"
+  },
+  "usr/share/libalpm/hooks/98-sunshine-sync.hook": {
+   "mode": "644",
+   "sha256": "8baa8c1b11320894aa9d7c40ab1dc815e1a9efd09012ebb6907c4392aaa14705"
   },
   "usr/share/libalpm/hooks/99-sunshine-bootmodes.hook": {
    "mode": "644",
@@ -614,19 +626,19 @@
   },
   "usr/share/sunshine/i18n/de.tsv": {
    "mode": "644",
-   "sha256": "12074982581df1888d49ea3827649698aa7f094452ad87fda1c745f7c26d1834"
+   "sha256": "381de0ac0bf5a9a03fd1d002ee1a129604476159b37f1997fe55ad5137993476"
   },
   "usr/share/sunshine/i18n/es.tsv": {
    "mode": "644",
-   "sha256": "b32d8fe099e9817c8e8c6733f232b3f73aa9f30e03e771b0362de61563ed665e"
+   "sha256": "dc0b7bcf464d5baa621cb9c56cc43ecf87eb810922834ce50b7d31b2482cfdc3"
   },
   "usr/share/sunshine/i18n/fr.tsv": {
    "mode": "644",
-   "sha256": "ce2f59af036e94dac98d904170d3b6fd664feb439b7db8c11080b59766808034"
+   "sha256": "3ec170b4a05ebc65328ead301382f901529d312a496fb87424f13a5ecfa448fc"
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "6b364eb699add828626ddb74da819fe2e7fad69f36f20a386322950cc7af4707"
+   "sha256": "37e0e76a7beafacb80733de8e9e5298bf7db1040f4c910f996461c8f5cacc00f"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -753,5 +765,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.23.918"
+ "version": "2026.12.23.979"
 }

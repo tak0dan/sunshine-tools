@@ -8,14 +8,16 @@
 #   sunshine-secureboot reinstall            install GRUB again so that it still starts under Secure Boot (use instead of a plain grub-install)
 #   sunshine-secureboot grub-args            the extra grub-install arguments (used by /usr/local/bin/grub-install while signing is on)
 #   sunshine-secureboot disable              stop re-signing (turn Secure Boot off in the firmware first)
-#   sunshine-secureboot undo [--dry-run]     disable, GRUB without signing, keys moved aside; the keys in the firmware stay until you clear them there
+#   sunshine-secureboot undo [--dry-run] [--even-if-enabled]
+#                                            disable, GRUB without signing, keys moved aside; the keys in the firmware stay until you clear them there
 # WHAT IT COVERS: the firmware starts only GRUB and kernels signed with your key. It does NOT cover the initramfs, grub.cfg or kernel modules built
 # by DKMS (the kernel does not use the firmware keys for them), so a person with the disk in hand can still change those: use disk encryption too.
 # A mistake can make a computer unbootable, so every step says what it does; --dry-run prints the commands and changes nothing.
 # SUNSHINE_ROOT puts every path under another root (tests).
 SR=${SUNSHINE_ROOT:-}
 [ "$(id -u)" -eq 0 ] || [ -n "${SUNSHINE_ROOT:-}" ] || exec sudo "$0" "$@"
-[ -r "$(dirname "$0")/../lib/sunshine/ui.sh" ] && . "$(dirname "$0")/../lib/sunshine/ui.sh" || { sec() { echo "* $*"; }; ok() { echo "+ $*"; }; bad() { echo "x $*"; }; loc() { printf '%s' "$*"; }; }
+SUN_UI="$(dirname "$0")/../lib/sunshine/ui.sh"   # the repo copy next to the tool when run from a checkout
+. "$(dirname "$0")/../lib/sunshine/common.sh"   # ui.sh or plain fallbacks, and SUDO
 EFIVARS=$SR/sys/firmware/efi/efivars
 GUID=8be4df61-93ca-11d2-aa0d-00e098032b8c
 ESP=${SUNSHINE_ESP:-/boot/efi}
@@ -24,9 +26,9 @@ LOG=$SR/var/log/sunshine-secureboot.log
 GRUBDIR=$SR/usr/lib/grub/x86_64-efi
 # modules that GRUB cannot load later under Secure Boot (loading is locked): every one it may need has to be inside the image
 BASE_MODULES="all_video btrfs cat configfile cryptodisk echo ext2 font gcry_rijndael gcry_sha256 gcry_sha512 gettext gfxterm keystatus loadenv loopback linux ls luks luks2 lvm minicmd normal part_gpt part_msdos probe reboot regexp search search_fs_file search_fs_uuid search_label sleep test true usb_keyboard video xfs fat gzio gfxmenu png jpeg"
-DRY=0; YES=0; HOOK=0
+DRY=0; YES=0; HOOK=0; EVEN=0
 cmd=${1:-status}; shift
-for a in "$@"; do case "$a" in --dry-run) DRY=1;; --yes) YES=1;; --hook) HOOK=1;; *) echo "sunshine-secureboot: unknown option $a" >&2; exit 2;; esac; done
+for a in "$@"; do case "$a" in --dry-run) DRY=1;; --yes) YES=1;; --hook) HOOK=1;; --even-if-enabled) EVEN=1;; *) echo "sunshine-secureboot: unknown option $a" >&2; exit 2;; esac; done
 
 say_log() { [ $DRY = 1 ] && return; mkdir -p "${LOG%/*}"; echo "$(date '+%F %T') $*" >>"$LOG"; }
 run() {   # run a command that changes something: shown, logged, skipped with --dry-run
@@ -67,14 +69,15 @@ grub_args() {   # the extra grub-install arguments that make GRUB start under Se
   return 0
 }
 grub_install() {   # grub_install secure|plain
-  local args extra
+  local args extra ours=0
+  fallback_is_ours && ours=1   # asked BEFORE grub-install rewrites grubx64.efi: afterwards our own fallback no longer equals it and would be skipped (break-7)
   args=(--target=x86_64-efi --efi-directory="$SR$ESP" --bootloader-id=SunshineOS --recheck)
   if [ "$1" = secure ]; then
     mapfile -t extra < <(grub_args) && [ ${#extra[@]} -gt 0 ] || return 1
     args+=("${extra[@]}")
   fi
   run grub-install "${args[@]}" || return 1
-  if fallback_is_ours; then run grub-install "${args[@]/--bootloader-id=SunshineOS/--removable}" || return 1; fi
+  if [ $ours = 1 ]; then run grub-install "${args[@]/--bootloader-id=SunshineOS/--removable}" || return 1; fi
 }
 sign_all() {
   local f n=0 bad_=0
@@ -100,7 +103,8 @@ status() {
   case "$sb" in
     on*) if [ -e "$FLAG" ]; then echo "$(loc "Secure Boot is ON and Sunshine OS signs its boot files. After a kernel update the signing runs by itself; check with: sbctl verify")"
          else echo "$(loc "Secure Boot is ON but Sunshine OS does not sign its boot files yet: if the system does not start, switch Secure Boot off in the firmware, or run: sudo sunshine-secureboot setup")"; fi;;
-    off*) echo "$(loc "Secure Boot is OFF: Sunshine OS starts normally. To use it with your own keys: sudo sunshine-secureboot setup")";;
+    off*) if [ -e "$FLAG" ]; then echo "$(loc "Secure Boot is OFF and Sunshine OS already signs its boot files. To switch it on: enrol the keys (sudo sunshine-secureboot enroll, the firmware must be in Setup Mode), then turn Secure Boot ON in the firmware.")"
+          else echo "$(loc "Secure Boot is OFF: Sunshine OS starts normally. To use it with your own keys: sudo sunshine-secureboot setup")"; fi;;
     *) echo "$(loc "The Secure Boot state could not be read: check the firmware settings.")";;
   esac
   echo "$(loc "It protects GRUB and the kernels only, not the initramfs, grub.cfg or DKMS modules (use disk encryption too). Tested in a virtual machine; real computers differ.")"
@@ -166,8 +170,9 @@ disable() {
 }
 undo() {
   need_ready
-  if sb_on && [ $YES = 0 ]; then
-    bad "$(loc "Secure Boot is ON: switch it off in the firmware first (otherwise the GRUB installed now would not start), then run this again.")"
+  # --yes only skips questions: it must not override this, a plain GRUB under enabled Secure Boot does not start. Only --even-if-enabled does.
+  if sb_on && [ $EVEN = 0 ]; then
+    bad "$(loc "Secure Boot is ON: switch it off in the firmware first (otherwise the GRUB installed now would not start), then run this again. Only if you know what you are doing: --even-if-enabled.")"
     return 1
   fi
   [ $DRY = 1 ] || rm -f "$FLAG"
@@ -184,6 +189,6 @@ case "$cmd" in
   grub-args) grub_args ;;   # for the grub-install wrapper
   disable) disable ;;
   undo) undo ;;
-  help|--help|-h) sed -n 2,16p "$0" ;;
-  *) sed -n 2,16p "$0"; exit 2 ;;
+  help|--help|-h) sed -n 2,17p "$0" ;;
+  *) sed -n 2,17p "$0"; exit 2 ;;
 esac
