@@ -1,5 +1,3 @@
-[English](README.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Français](README.fr.md)
-
 # sunshine-tools
 
 ### TODO :
@@ -19,8 +17,8 @@ Fix sunshine-update by preloading the illogical-impulse from end4 repository ins
   ✔ automatic snapshot before/after every update (snap-pac)
   ✔ snapshots appear in the GRUB menu
 
-☀ System health checks (garuda-health)
-  ✔ no problems found by the other checks
+☀ System health checks (sunshine-health)
+  ✔ 56 of 70 checks passed, 14 not applicable, 0 could not run (3.1 s)
 
 1 problem(s) found
 ```
@@ -103,7 +101,8 @@ only if its SHA-256 matches the signed manifest **and** its path is one of the S
 (`/var/lib/sunshine/tools-backup`) so `sunshine-toolsync rollback` puts the previous ones back.
 
 Convert any Arch system: add the `[sunshine]` repository from [sunshineos-repo](https://github.com/tak0dan/sunshineos-repo), install `sunshine-base`
-(or run `sunshine-converge`), then `sunshine-update` keeps the tools current.
+(or run `sunshine-converge`), then `sunshine-update` keeps the tools current. Installing `sunshine-base` alone does not turn the system into Sunshine OS:
+its hooks, boot-menu scripts and login drop-ins act only where `/var/lib/sunshine/flavor` exists, which `sunshine-converge --convert` (through `sunshine-identity apply`) and the installers write.
 
 `sunshine-converge --convert` also selects the Sunshine SDDM login theme, in a drop-in under `/etc/sddm.conf.d/` that contains only
 `[Theme] Current=sunshine`. Autologin, the session directory and every other login setting are left alone. If another theme was chosen,
