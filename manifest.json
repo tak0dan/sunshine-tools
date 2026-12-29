@@ -426,7 +426,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "25cb4b23d80bc6e0dd34b11f1d49b4ff548d0d41d7121c2eb3ac770ef07b8c4e"
+   "sha256": "381a0b3086c2888299700c13ef0cd312df3e8df3a5b1f70393902d2be0dfb2be"
   },
   "usr/local/bin/sunshine-update-space": {
    "mode": "755",
@@ -554,7 +554,7 @@
   },
   "usr/local/lib/sunshine/update-lib.sh": {
    "mode": "644",
-   "sha256": "461f2bdff8cf02dd88a7f5ca657f767fc94be997616cf5e917fd126117b45f1d"
+   "sha256": "22ede4856cfa39075609b806dc808155a7f51279f41625693ed39d8439e3e733"
   },
   "usr/local/lib/sunshine/update_progress.py": {
    "mode": "644",
@@ -706,19 +706,19 @@
   },
   "usr/share/sunshine/i18n/de.tsv": {
    "mode": "644",
-   "sha256": "021d05457045baaecd8b3f5392cf5e77a8fd86fc0404e27801de91e27e722afc"
+   "sha256": "02f42d2bfaa3e322c07cb80fa3e5539ea443c979befbed68d31854c9fdc35900"
   },
   "usr/share/sunshine/i18n/es.tsv": {
    "mode": "644",
-   "sha256": "5f40154ce7c30ae79a705a2fc56f84df88ca73297500624027da3b7dfa8fc40c"
+   "sha256": "27ca057faf2a673003b3b0fc53a211ea8429902efa86dd5dd6ddc90ff4b06329"
   },
   "usr/share/sunshine/i18n/fr.tsv": {
    "mode": "644",
-   "sha256": "393b92d83b65bccdc4dd167f43492b5bcac7ac04801c33e134693f744f72c6f1"
+   "sha256": "4a14f84ded766bf08fa5d76d478b99edcbb84aeab8e44acda06fbbe8f0fce372"
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "0922198f27d1ab88e927a7882435236fd15f222670e2c844b6658b60a900d693"
+   "sha256": "93ec73dc0db20f007683686835c415e9436f353a368602be6cd1e325c5069e90"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -861,5 +861,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.29.1214"
+ "version": "2026.12.29.1216"
 }
