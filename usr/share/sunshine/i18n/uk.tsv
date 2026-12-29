@@ -1178,7 +1178,9 @@ Waiting	Очікування
 What I tried	Що я пробував
 Why	Чому
 Working	Триває робота
-%s of %s checks passed.	Пройдено перевірок: %s з %s.
+All %s applicable checks passed.	Усі %s застосовних перевірок пройдено.
+%s of %s applicable checks passed.	Пройдено %s із %s застосовних перевірок.
+(%s not applicable)	(%s не застосовні)
 %s things to look at	Варто глянути: %s
 %s updates are waiting	Очікують оновлень: %s
 %s updates are waiting (some of them matter)	Очікують оновлень: %s (деякі важливі)
@@ -1188,3 +1190,50 @@ no integrity manifest installed (reinstall sunshine-base)	маніфест ці�
 no packaged fallback payload	у пакеті немає резервного набору файлів
 updating itself first, then continuing	оновлює себе першим, потім продовжує
 a newer sunshine-update is available	доступна новіша версія sunshine-update
+ALPHA: these packages are experimental (Blood and CursedC ports) and may break. They never replace packages of the stable repository.	АЛЬФА: ці пакунки експериментальні (порти Blood і CursedC) і можуть зламатися. Вони ніколи не замінюють пакунки стабільного репозиторію.
+Dry run: nothing was changed. This would be added:	Пробний запуск: нічого не змінено. Буде додано:
+Dry run: nothing was changed. The section would be removed.	Пробний запуск: нічого не змінено. Розділ буде вилучено.
+Sunshine testing is on (alpha repository)	Sunshine testing увімкнено (альфа-репозиторій)
+Sunshine testing is off (alpha repository)	Sunshine testing вимкнено (альфа-репозиторій)
+from	з
+to	до
+look	вигляд
+add-ons added	додатки додано
+add-ons removed	додатки вилучено
+packages to install	пакети для встановлення
+packages to remove	пакети для видалення
+services to enable	служби для вмикання
+services to disable	служби для вимикання
+configuration	налаштування
+files copied	скопійовано файлів
+kept	залишено
+visual	візуальна частина
+wallpapers	шпалери
+logo	логотип
+identity	ідентичність
+read-only afterwards	після цього лише читання
+yes	так
+no	ні
+unknown	невідомо
+download/size	завантаження/розмір
+network	мережа
+needed	потрібна
+not needed	не потрібна
+risk	ризик
+note	примітка
+steps	кроків
+refused	відмовлено
+apply this? [y/N] 	застосувати? [y/N] 
+your file kept as	ваш файл збережено як
+left in place (you changed it)	залишено на місці (ви його змінили)
+done	готово
+Undo with	Скасувати
+restore point before	точка відновлення до
+after	після
+sun	Сонце
+add-ons	додатки
+(base)	(основа)
+recorded by sunshine-migration	записано sunshine-migration
+inferred from the installed sun	визначено за встановленим Сонцем
+unfinished run	незавершений запуск
+inherited from	успадковано від

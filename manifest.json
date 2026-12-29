@@ -142,7 +142,7 @@
   },
   "usr/local/bin/sunshine-health-gui": {
    "mode": "755",
-   "sha256": "c5dcc7be3af3c3c422d5b1c7de794a5590280570126e98af11fd0cdf8a9e6d9f"
+   "sha256": "d0151993fd5051e4af407e01da4e2e6f43f8116058a6f7bbb06cb8f0584e2450"
   },
   "usr/local/bin/sunshine-health-scan": {
    "mode": "755",
@@ -290,11 +290,11 @@
   },
   "usr/local/bin/sunshine-repo": {
    "mode": "755",
-   "sha256": "1148c76e3e10133e07fbd1e94ae1b01363a99179400aec5eda3c69a052677065"
+   "sha256": "d8543704f574403a1464c9daa2f78c5b5f782f84f21b4d145a0a4febe8a885bf"
   },
   "usr/local/bin/sunshine-repos": {
    "mode": "755",
-   "sha256": "73f27debaaa6928b65eda77eeb5020f60d8ce8dbb2d3d4fb38bd4ddb145dab7b"
+   "sha256": "bd5d705a4a4a50017502e41b6be31a22d08e9215f84a683450889fe8b2f570fb"
   },
   "usr/local/bin/sunshine-rescue": {
    "mode": "755",
@@ -450,7 +450,7 @@
   },
   "usr/local/bin/sunshine-welcome": {
    "mode": "755",
-   "sha256": "65cb50e2d0b2d9ad63f047d8908cddf48331dd4d06075b470695f0dabe13ca1f"
+   "sha256": "a2755bad31f08f87839487e32ae7ed0d92139bfb5f52d6d23d6b2030e3dd744f"
   },
   "usr/local/bin/sunshine-xfce-setup": {
    "mode": "755",
@@ -534,7 +534,7 @@
   },
   "usr/local/lib/sunshine/sunshine_qt.py": {
    "mode": "644",
-   "sha256": "4767802890fdfbe349bbf040435702ee82b0e67ef554b006d58dab70769374a0"
+   "sha256": "d22078eb366b5cd8aba8829a5ff65199fe4d3add6b7693dc0df34c0f39bf6f16"
   },
   "usr/local/lib/sunshine/sunshine_ui.py": {
    "mode": "644",
@@ -710,15 +710,15 @@
   },
   "usr/share/sunshine/i18n/es.tsv": {
    "mode": "644",
-   "sha256": "27ca057faf2a673003b3b0fc53a211ea8429902efa86dd5dd6ddc90ff4b06329"
+   "sha256": "b91318aff576558a08d3534a04af52999ee27aac3371a7e018bf5a0843128ed9"
   },
   "usr/share/sunshine/i18n/fr.tsv": {
    "mode": "644",
-   "sha256": "4a14f84ded766bf08fa5d76d478b99edcbb84aeab8e44acda06fbbe8f0fce372"
+   "sha256": "37b2aeda36e14a6bef601e5500f890e344aae803b7429c4857167eb3a77bab68"
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "93ec73dc0db20f007683686835c415e9436f353a368602be6cd1e325c5069e90"
+   "sha256": "36d59eb2169b9345f705eb51e61fc764a93e7c574eedbf07f08312803cb1740f"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -861,5 +861,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.29.1216"
+ "version": "2026.12.29.1238"
 }
