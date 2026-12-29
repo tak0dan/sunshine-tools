@@ -10,7 +10,7 @@
 # Test seam: SUN_ROOT. Journal: /var/lib/sunshine/care/journal/hooks.jsonl (the same event shape as the engine's stream).
 R=${SUN_ROOT:-}
 CONF=$R/etc/sunshine/care.conf; JDIR=$R/var/lib/sunshine/care/journal; JOURNAL=$JDIR/hooks.jsonl; FAIL=$R/run/sunshine/hook-failures; STATE=$R/var/lib/sunshine/care
-IDS="pre-snapshot partial-upgrade-guard kernel-keep post-state post-initramfs-verify post-restart-check post-health-partial post-selfheal post-boot-entry readonly bootguard secureboot sessions visuals nvidia-initramfs reboot-recommended update-unattended care-light care-deep care-selfheal care-boot care-boot-ok care-notify"
+IDS="pre-snapshot partial-upgrade-guard kernel-keep post-state post-initramfs-verify post-restart-check post-health-partial post-selfheal post-boot-entry readonly bootguard secureboot sessions visuals nvidia-initramfs reboot-recommended update-unattended care-light care-deep care-selfheal care-boot care-boot-ok care-notify identity repo-ensure migrate wallpapers state-hook boot-menu nixos-grub dual-grub"
 esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr '\n\t' '  '; }
 event() { { mkdir -p "$JDIR" && printf '{"schema":1,"ts":"%s","run":"hooks","type":"%s","msg":"%s"}\n' "$(date +%Y-%m-%dT%H:%M:%S%z)" "$1" "$(esc "$2")" >> "$JOURNAL"; } 2>/dev/null; return 0; }
 sw() { v=$(sed -n '/^\[automation\]/,/^\[/{s/^[[:space:]]*'"$1"'[[:space:]]*=[[:space:]]*//p}' "$CONF" 2>/dev/null | tail -1 | tr -d ' "'); echo "${v:-on}"; }
@@ -33,7 +33,7 @@ builtin() {
       svc=; if [ -z "$R" ]; then for m in /proc/[0-9]*/maps; do grep -q '\.so.* (deleted)$' "$m" 2>/dev/null || continue
         u=$(sed -n 's|.*/\([^/]*\.service\)$|\1|p' "${m%maps}cgroup" 2>/dev/null | tail -1); [ -n "$u" ] && svc="$svc $u"; done; svc=$(printf '%s\n' $svc | sort -u | tr '\n' ' '); fi
       mkdir -p "$STATE" && printf '{"reboot":%s,"reasons":%s,"services":%s}\n' "$([ -n "$why" ] && echo true || echo false)" "$(json_list $why)" "$(json_list $svc)" > "$STATE/restart.json"
-      [ -n "$why" ] && { event restart-needed "reboot recommended: $why"; notify "Restart recommended" "Updated:$why"; };;
+      if [ -n "$why" ]; then event restart-needed "reboot recommended: $why"; notify "Restart recommended" "Updated:$why"; fi; return 0;;
     care-boot-ok) mkdir -p "$STATE" && date +%s > "$STATE/boot-ok";;
     partial-upgrade-guard) # warns (the transaction goes on) when it leaves installed packages out of date; targets come on stdin
       pend=${SUN_PENDING-$(timeout 30 pacman -Qu 2>/dev/null)}; left=
@@ -73,6 +73,10 @@ known "$id" || { event hook-failed "unknown hook id '$id'"; exit 0; }
 # only on a Sunshine system (flavor file) or the live medium: sunshine-base may be on a plain Arch system as a dependency; see if-sunshine. Covers --core too.
 [ -s "$R/var/lib/sunshine/flavor" ] || [ -d /run/archiso ] || exit 0
 [ "$core" = 1 ] || [ "$(sw "$id")" != off ] || exit 0
+# booted from a snapshot of the boot menu: / is read-only, so no hook can record anything. Say so once instead of failing every unit.
+if [ "$core" = 0 ] && printf '%s' "${SUN_ROOT_OPTIONS:-$(findmnt -no OPTIONS / 2>/dev/null)}" | grep -Eq '(^|,)ro(,|$)'; then
+  echo "sunshine: $id skipped: the system is read-only (a snapshot booted from the boot menu); restart into the normal system" >&2; exit 0
+fi
 if [ "$stdin" = 1 ]; then PKGS=$(cat 2>/dev/null | tr '\n' ' '); else PKGS=; exec < /dev/null; fi
 if [ -n "${b:-}" ]; then builtin "$b"; rc=$?
 elif command -v timeout >/dev/null 2>&1; then timeout "$tmo" "$@"; rc=$?

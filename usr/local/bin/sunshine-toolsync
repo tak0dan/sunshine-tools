@@ -10,7 +10,7 @@
 # The files it may touch are limited to the Sunshine paths listed in ALLOW below; it never touches your own files.
 [ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"
 # shellcheck disable=SC2034 # fallback colour names mirror ui.sh even when unused here
-. "$(dirname "$(readlink -f "$0")")/../lib/sunshine/bootstrap.sh" 2>/dev/null || { sunshine-selfheal repair --quiet --only sunshine-base >/dev/null 2>&1; . "$(dirname "$(readlink -f "$0")")/../lib/sunshine/bootstrap.sh" 2>/dev/null || { echo "sunshine: bootstrap.sh is missing; restore: sudo pacman -S sunshine-base" >&2; exit 4; }; }
+. "$(dirname "$(readlink -f "$0")")/../lib/sunshine/bootstrap.sh" 2>/dev/null || . "${SUNSHINE_LIB:-/usr/lib/sunshine}/bootstrap.sh" 2>/dev/null || { sunshine-selfheal repair --quiet --only sunshine-base >/dev/null 2>&1; . "$(dirname "$(readlink -f "$0")")/../lib/sunshine/bootstrap.sh" 2>/dev/null || . "${SUNSHINE_LIB:-/usr/lib/sunshine}/bootstrap.sh" 2>/dev/null || { echo "sunshine: bootstrap.sh is missing; restore: sudo pacman -S sunshine-base" >&2; exit 4; }; }
 sc_need common.sh   # ui.sh or plain fallbacks, and SUDO; a missing library is restored by sunshine-selfheal first
 CHANNELS=${SUNSHINE_CHANNELS:-/usr/share/sunshine/channels.conf}
 channel() { sed -n "s/^$1=//p" "$CHANNELS" 2>/dev/null | tail -n 1; }
@@ -20,7 +20,7 @@ VERFILE=$STATE/tools-version
 ALLOW='^(usr/local/bin/sunshine-[a-z0-9-]+|usr/local/lib/sunshine/[A-Za-z0-9._/-]+|usr/share/sunshine/[A-Za-z0-9._/@-]+|usr/share/plasma/plasmoids/com\.sunshineos\.[a-z]+/[A-Za-z0-9._/-]+|usr/share/libalpm/hooks/[0-9]+-sunshine-[a-z-]+\.hook|usr/share/applications/sunshine-[a-z-]+\.desktop)$'
 die() { bad "$*"; exit 1; }
 have_net() { curl -fsS --max-time 8 -o /dev/null -I "$BASE/manifest.json" 2>/dev/null; }
-fetch() { curl -fsSL --max-time 120 --retry 2 -o "$2" "$1"; }
+fetch() { curl -fsSL --connect-timeout 20 --max-time 180 --retry 4 --retry-delay 2 --retry-all-errors -o "$2" "$1"; }
 verify_sig() {   # verify_sig FILE SIG: signed by a key trusted now (pins and accepted key statements; revoked keys fail)
   "${REPO_KEYS:-/usr/bin/repo-keys}" verify --name sunshine \
     --populate-trusted "${SUNSHINE_KEYRING_DIR:-/usr/share/pacman/keyrings}/$(channel SUNSHINE_KEYRING)-trusted" "$1" "$2"
