@@ -326,7 +326,7 @@
   },
   "usr/local/bin/sunshine-selfheal": {
    "mode": "755",
-   "sha256": "f52b3eb74f8ff9d8d6c70e84033f4b5cd38ad1d8a5461586c24ad31c0598e676"
+   "sha256": "0e1af38cf822f9a0f0e1a3ab8377b1cd33ef982e76bfb0eced2309bd736e0f5b"
   },
   "usr/local/bin/sunshine-services": {
    "mode": "755",
@@ -542,7 +542,7 @@
   },
   "usr/local/lib/sunshine/ui-style.conf": {
    "mode": "644",
-   "sha256": "193b75c1d2a6fb53a685842a84c82d4e0ad4be3c289eacb47103c0b5105f4bb3"
+   "sha256": "2d040d88760bba12e9f068e6850a8b073c99e4dd29a3bc437d0a6799f7790850"
   },
   "usr/local/lib/sunshine/ui.sh": {
    "mode": "644",
@@ -857,5 +857,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.29.1277"
+ "version": "2026.12.30.1290"
 }
