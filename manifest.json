@@ -294,7 +294,7 @@
   },
   "usr/local/bin/sunshine-repos": {
    "mode": "755",
-   "sha256": "89a1063d51de15bbb6343da1c1bfcf743f61b231202e59f24710a32f78642359"
+   "sha256": "974a11bdc9bbd7721ee3014653e921b4c25e5fa8ba26942b27de119a2215d681"
   },
   "usr/local/bin/sunshine-rescue": {
    "mode": "755",
@@ -857,5 +857,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.30.1290"
+ "version": "2026.12.30.1312"
 }
