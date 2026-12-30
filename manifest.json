@@ -450,7 +450,7 @@
   },
   "usr/local/bin/sunshine-welcome": {
    "mode": "755",
-   "sha256": "99fad53f6073acbb8a624432ae7422132500a8140a077a5c8afbe5c416337d84"
+   "sha256": "25c625594a18cab583e1bcf726eddb37d3c81bb5b7975916a5687c47dace8904"
   },
   "usr/local/bin/sunshine-xfce-setup": {
    "mode": "755",
@@ -702,19 +702,19 @@
   },
   "usr/share/sunshine/i18n/de.tsv": {
    "mode": "644",
-   "sha256": "02f42d2bfaa3e322c07cb80fa3e5539ea443c979befbed68d31854c9fdc35900"
+   "sha256": "84604659581396c2fef1af1d177cee0684e9587cbc65dd1c4231a5ec1a058ed9"
   },
   "usr/share/sunshine/i18n/es.tsv": {
    "mode": "644",
-   "sha256": "4a816ccb6d67895b9f0e8a74859998cfb3113b652a3f6c8913c00c6f41aafd07"
+   "sha256": "f78723db20eb6c2ef68fb58216f3a918bbb26f734a4bf9e900e378225e67a93f"
   },
   "usr/share/sunshine/i18n/fr.tsv": {
    "mode": "644",
-   "sha256": "74c20766c057d26e118283cb7ee5d07bfdf7136d2af64ffbe956e77500b3127a"
+   "sha256": "3a65bc64c6366d50266fc24038da78efcf0b9a8d30d990b6f75559858a0fc787"
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "dc0f0f4a14ae519d5f7a97ae76705fd8804675ff87c6118bbb442bbb484312fc"
+   "sha256": "7a04964590f07b835a2c3a8538e75fc5db9cea5ced9a517e890f5ad70aaeb774"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -857,5 +857,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.30.1312"
+ "version": "2026.12.30.1343"
 }
