@@ -434,7 +434,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "320e50a516b088e7c1acd20e67ee910679c82c6c4e2777cc735b2a0e9dc8c51a"
+   "sha256": "bae7b8b5f136b9822d8e0e67de37fde9f4c5fc76a8c458ae55baaec96e0cdcb3"
   },
   "usr/local/bin/sunshine-update-space": {
    "mode": "755",
@@ -865,5 +865,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.30.1420"
+ "version": "2026.12.30.1424"
 }
