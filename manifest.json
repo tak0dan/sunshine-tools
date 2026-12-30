@@ -60,6 +60,10 @@
    "mode": "755",
    "sha256": "41edc9fef9b9722bedc9fe4d46ef9874aabd6eae3b85ee813c511062c956b2fb"
   },
+  "usr/local/bin/sunshine-deferred-install": {
+   "mode": "755",
+   "sha256": "9abd99be5b267761a89a647bca158a8fc2ae3f7ec4b674094564f6e4d2fae0f4"
+  },
   "usr/local/bin/sunshine-desktops": {
    "mode": "755",
    "sha256": "6d63ab20e759c5a5667e0248acb214b71cecc4d2466eefaa853ec9c1a29926f9"
@@ -82,7 +86,7 @@
   },
   "usr/local/bin/sunshine-drivers": {
    "mode": "755",
-   "sha256": "24d2ca4ac53aea4049c6d44132ed62d1942edd668c64900be97f2cdab8d1117f"
+   "sha256": "662ec9adf94581c2a19a76786c941fa58798566ca372bef37a1387a940932318"
   },
   "usr/local/bin/sunshine-eirwen-install": {
    "mode": "755",
@@ -170,7 +174,7 @@
   },
   "usr/local/bin/sunshine-install": {
    "mode": "755",
-   "sha256": "59b153c7096f35bb6ab020451be9f5283d6f2e338730592f7804ee1b7cfb987b"
+   "sha256": "09b4ba9777872b29dff8a3720ea665aeb1fe773c9e9b0f8771e129d90de6d7c6"
   },
   "usr/local/bin/sunshine-install-tidy": {
    "mode": "755",
@@ -310,7 +314,7 @@
   },
   "usr/local/bin/sunshine-restore-visuals": {
    "mode": "755",
-   "sha256": "53cfa588b2434d53bddbcc4ac8987e2fb5929758df34948061cd5c6224896e6d"
+   "sha256": "4816e12505663a1623aa64da5f42a6d6b78b7ef10dd72083db5fe784c75df7ff"
   },
   "usr/local/bin/sunshine-sanity": {
    "mode": "755",
@@ -319,6 +323,10 @@
   "usr/local/bin/sunshine-sddm-theme": {
    "mode": "755",
    "sha256": "6e6fc30277841815dace0b8cafd21c6634f42d97b071cfa343eb2aa67968638e"
+  },
+  "usr/local/bin/sunshine-secure-setup": {
+   "mode": "755",
+   "sha256": "f2086c232b180736211ee8d39158d62a27cdfbec7becb34f4444e57889b08d66"
   },
   "usr/local/bin/sunshine-secureboot": {
    "mode": "755",
@@ -426,7 +434,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "381a0b3086c2888299700c13ef0cd312df3e8df3a5b1f70393902d2be0dfb2be"
+   "sha256": "7746641563087f1575b7fadea54169faf3fd1da619145f7a6b333e5650da87c4"
   },
   "usr/local/bin/sunshine-update-space": {
    "mode": "755",
@@ -438,7 +446,7 @@
   },
   "usr/local/bin/sunshine-visuals": {
    "mode": "755",
-   "sha256": "c3537bdcb7df4f4894c5df791bf3fba6e46f9950f8439178abad39e958239da0"
+   "sha256": "d021957dd566386f24dc9dcbba12d33d518f127982777dba66b11c16e33ca450"
   },
   "usr/local/bin/sunshine-visuals-gui": {
    "mode": "755",
@@ -542,11 +550,11 @@
   },
   "usr/local/lib/sunshine/ui-style.conf": {
    "mode": "644",
-   "sha256": "2d040d88760bba12e9f068e6850a8b073c99e4dd29a3bc437d0a6799f7790850"
+   "sha256": "71d5080d902ac2dccc6b57df4d9f15e496b085d5497cb90fcfd062fdb57e7e94"
   },
   "usr/local/lib/sunshine/ui.sh": {
    "mode": "644",
-   "sha256": "70562df774f5b426cb54b728bdc13c0148764e57ae6d3b374f7c200078a7941e"
+   "sha256": "cefbeaff6a9be67991fde84cfff7f1a2ac404c68b8b2371f4c518ec4a4dc685d"
   },
   "usr/local/lib/sunshine/update-lib.sh": {
    "mode": "644",
@@ -702,19 +710,19 @@
   },
   "usr/share/sunshine/i18n/de.tsv": {
    "mode": "644",
-   "sha256": "84604659581396c2fef1af1d177cee0684e9587cbc65dd1c4231a5ec1a058ed9"
+   "sha256": "f401f164bec0cac6ef550b2b25a343fd4587b9e235385e61775d92f0d08f0b43"
   },
   "usr/share/sunshine/i18n/es.tsv": {
    "mode": "644",
-   "sha256": "f78723db20eb6c2ef68fb58216f3a918bbb26f734a4bf9e900e378225e67a93f"
+   "sha256": "8c8b7b3a1fc474c90176ab0c33f83faea219983d2a0884380fbd73cdcce2865c"
   },
   "usr/share/sunshine/i18n/fr.tsv": {
    "mode": "644",
-   "sha256": "3a65bc64c6366d50266fc24038da78efcf0b9a8d30d990b6f75559858a0fc787"
+   "sha256": "2d0cbc5c11c1694f54483c1ea2a413b712cbbbc9b484d9a5660fc7c79c6f5d6b"
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "7a04964590f07b835a2c3a8538e75fc5db9cea5ced9a517e890f5ad70aaeb774"
+   "sha256": "00b75e13dd9a01808d52b32254d31236e4c2583d3590c3a85eb60c33fb76a02c"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -857,5 +865,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.30.1343"
+ "version": "2026.12.30.1401"
 }
