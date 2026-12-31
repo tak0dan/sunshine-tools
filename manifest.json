@@ -342,7 +342,7 @@
   },
   "usr/local/bin/sunshine-session": {
    "mode": "755",
-   "sha256": "ad3aa8b80a281c3c80287b91bbc6c171c2ee3fe1deb73dcb7e3c8d8357e590b9"
+   "sha256": "d659386ec72719ce9dff20635296c734a43324f1b830ea57231f4e8627f5c7ea"
   },
   "usr/local/bin/sunshine-session-notice": {
    "mode": "755",
@@ -434,7 +434,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "bae7b8b5f136b9822d8e0e67de37fde9f4c5fc76a8c458ae55baaec96e0cdcb3"
+   "sha256": "6ef535927ac875f17801211608fca7192be722c1baec14f213eaea29f4ad1b47"
   },
   "usr/local/bin/sunshine-update-space": {
    "mode": "755",
@@ -865,5 +865,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.30.1424"
+ "version": "2026.12.31.1440"
 }
