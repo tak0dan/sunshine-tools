@@ -544,17 +544,21 @@
    "mode": "644",
    "sha256": "d22078eb366b5cd8aba8829a5ff65199fe4d3add6b7693dc0df34c0f39bf6f16"
   },
+  "usr/local/lib/sunshine/sunshine_theme.py": {
+   "mode": "644",
+   "sha256": "d7559ed85d36c9ea051792193ad3727832ea2509f64fe83c19174075aef56052"
+  },
   "usr/local/lib/sunshine/sunshine_ui.py": {
    "mode": "644",
-   "sha256": "43d467c8f27d6731724cdac4b8a63f258716f85e1db9b2d219e23d860faf3692"
+   "sha256": "f02f0bc357dfe7c8b9fc300da590194ed2a6cdd008fb66a884812d94d39fabcb"
   },
   "usr/local/lib/sunshine/ui-style.conf": {
    "mode": "644",
-   "sha256": "71d5080d902ac2dccc6b57df4d9f15e496b085d5497cb90fcfd062fdb57e7e94"
+   "sha256": "83e9ddada187397f5ea8b138d05025cc540a933dc76e81607ab9bf23f3b15544"
   },
   "usr/local/lib/sunshine/ui.sh": {
    "mode": "644",
-   "sha256": "cefbeaff6a9be67991fde84cfff7f1a2ac404c68b8b2371f4c518ec4a4dc685d"
+   "sha256": "935a8bd4212e6f927f74f5c4d5a2d191299baf42885e0bf915c5adad22c65198"
   },
   "usr/local/lib/sunshine/update-lib.sh": {
    "mode": "644",
@@ -865,5 +869,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.31.1470"
+ "version": "2026.12.31.1474"
 }
