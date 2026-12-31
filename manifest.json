@@ -78,7 +78,7 @@
   },
   "usr/local/bin/sunshine-doctor": {
    "mode": "755",
-   "sha256": "d1bc99a92323db309e71a452fbdcebea5457b64a166a37818c05849c38564205"
+   "sha256": "69771bdb591d3428e842d66a1c9e0025a36b84d6b7e854b4fb6dfc43b9e13a98"
   },
   "usr/local/bin/sunshine-downgrade": {
    "mode": "755",
@@ -865,5 +865,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.31.1467"
+ "version": "2026.12.31.1470"
 }
