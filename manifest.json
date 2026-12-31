@@ -714,15 +714,15 @@
   },
   "usr/share/sunshine/i18n/es.tsv": {
    "mode": "644",
-   "sha256": "7b3116c6b300647ca7ec7f69cb480e7ea78efebf78b34b3ac2a72c9a2b96901c"
+   "sha256": "19319a38a3014e1dd21d84792e99c085c403f2133d3a4a098ac7f472795bed2e"
   },
   "usr/share/sunshine/i18n/fr.tsv": {
    "mode": "644",
-   "sha256": "a9e7e377083ca118e8f9a8bd9186ee0459c5f0821765b6abbde10934bd766508"
+   "sha256": "b90322b8061e5eef8ad5a5b6d3176f8225ff40ae07dfe8608304cf024e30d21b"
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "5a5d2fbd7c5797baee9faf416b6c5b69060ef70583121602e6d15d76e2300d68"
+   "sha256": "c6b54377cb991f854d903b8bc741be63844e5f8fe182a907ffe7466e17e4ae8a"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -865,5 +865,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.31.1453"
+ "version": "2026.12.31.1455"
 }
