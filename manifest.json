@@ -434,7 +434,7 @@
   },
   "usr/local/bin/sunshine-update-run": {
    "mode": "755",
-   "sha256": "f3d635cd410d748922c7b77359e361c5907651442d47ab6989aea04c59e86f7a"
+   "sha256": "eea806a72271ef499b81f3f1dcb327cc625c6fa2831890832d2feecd59ca742d"
   },
   "usr/local/bin/sunshine-update-space": {
    "mode": "755",
@@ -714,15 +714,15 @@
   },
   "usr/share/sunshine/i18n/es.tsv": {
    "mode": "644",
-   "sha256": "19319a38a3014e1dd21d84792e99c085c403f2133d3a4a098ac7f472795bed2e"
+   "sha256": "5b778b53e01befd4e6e634170e654cb76aab42cff7a835348de4fd1817eaaa9f"
   },
   "usr/share/sunshine/i18n/fr.tsv": {
    "mode": "644",
-   "sha256": "b90322b8061e5eef8ad5a5b6d3176f8225ff40ae07dfe8608304cf024e30d21b"
+   "sha256": "9b87b857e45e1031a7caf871d2ab1501595909bda970e7cc284eb506ec3e0c64"
   },
   "usr/share/sunshine/i18n/uk.tsv": {
    "mode": "644",
-   "sha256": "c6b54377cb991f854d903b8bc741be63844e5f8fe182a907ffe7466e17e4ae8a"
+   "sha256": "2ca8bdd346ba7c585e25f27df8a9ee6a4c233d4e54ac4b123cff4f45c5844914"
   },
   "usr/share/sunshine/logo-anim/README.md": {
    "mode": "644",
@@ -865,5 +865,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.31.1462"
+ "version": "2026.12.31.1466"
 }
