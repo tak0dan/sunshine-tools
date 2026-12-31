@@ -174,7 +174,7 @@
   },
   "usr/local/bin/sunshine-install": {
    "mode": "755",
-   "sha256": "ae7896ee52a0df691857a4e33164b682b52be2cd23da1b659d16370c17fa6b1d"
+   "sha256": "ce4b7d83834c5d1e9e5898a01720a615d75cbe3a694d72cd56eb9ef2e7776ca6"
   },
   "usr/local/bin/sunshine-install-tidy": {
    "mode": "755",
@@ -865,5 +865,5 @@
    "sha256": "e21592a9ebe542242bbbee4572344df094e5600c16c5b094e0a2d727ed7c87c2"
   }
  },
- "version": "2026.12.31.1445"
+ "version": "2026.12.31.1451"
 }
